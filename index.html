@@ -139,7 +139,7 @@ $('help').onclick=e=>{if(e.target===$('help')||e.target.id==='hc'){helpOpen=fals
 addEventListener('keydown',e=>{if(e.key==='Escape'&&helpOpen){helpOpen=false;render()}});
 $('th').onclick=e=>{const t=e.target.dataset.th;if(!t)return;theme=t;try{localStorage.setItem(STORE+'-theme',t)}catch(x){}render()};
 $('lang').onclick=e=>{const l=e.target.dataset.lang;if(!l)return;lang=l;try{localStorage.setItem(STORE+'-lang',l)}catch(x){}pending=null;$('imp').textContent='';render()};
-let shot=null,shotText='';
+let shotText='';
 const isPhone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
 const CP={ja:'画像をコピー',en:'Copy image',ko:'이미지 복사','zh-Hans':'复制图片','zh-Hant':'複製圖片'};
 function draw(){
@@ -167,15 +167,15 @@ box(1210,200);const t=a.reduce((p,q)=>p+q,0),cols=[60,310,760,880,1020];
 [last.slice(2),a.join(' '),a.length,t,sg(t-a.length*E)].forEach((s,i)=>text(String(s),cols[i],1340,34,'#e6f0fa',i<2?'left':'right',i==1?340:220));
 shotText=SH[lang][7].replace('{0}',last).replace('{1}',a.length).replace('{2}',t)+'\n#NIKKE #moduleDropLog\nhttps://teacherofn102.github.io/module-drop-log/';
 return c}
-function closeShot(){$('share').hidden=true;shot=null}
+function closeShot(){$('share').hidden=true}
 $('sb').onclick=()=>{const c=draw();if(!c)return;const L=SH[lang],url=c.toDataURL('image/png');
-c.toBlob(b=>{shot=b;
-$('share').innerHTML=`<div class="box" role="dialog" aria-modal="true"><img src="${url}" alt="" style="max-width:100%"><p id="sm"></p><p><button id="sy">${CP[lang]}</button> <button id="sx">${L[1]}</button> <button id="sc">${L[4]}</button></p></div>`;
-$('share').hidden=false},'image/png')};
-$('share').onclick=e=>{const id=e.target.id,L=SH[lang];
+const blob=new Promise(r=>c.toBlob(r,'image/png'));
+let copy;try{copy=navigator.clipboard.write([new ClipboardItem({'image/png':blob})])}catch(x){copy=Promise.reject(x)}
+$('share').innerHTML=`<div class="box" role="dialog" aria-modal="true"><img src="${url}" alt="" style="display:block;margin:auto;max-width:100%;max-height:55vh"><p id="sm" role="status"></p><p><button id="sx">${L[1]}</button> <button id="sc">${L[4]}</button></p></div>`;
+$('share').hidden=false;const msg=$('share').querySelector('#sm');
+copy.then(()=>msg.textContent=L[5].replace(/([（(])\s*(Ctrl\+V)\s*[／\/]\s*(.*?)([）)])/,(m,open,pc,sp,close)=>open+(isPhone?sp:pc)+close),()=>msg.textContent=L[6])};
+$('share').onclick=e=>{const id=e.target.id;
 if(id==='sc'||e.target===$('share'))closeShot();
-if(id==='sy'){let p;try{p=navigator.clipboard.write([new ClipboardItem({'image/png':shot})])}catch(x){p=Promise.reject(x)}
-p.then(()=>$('sm').textContent=L[5].replace(/([（(])\s*(Ctrl\+V)\s*[／\/]\s*(.*?)([）)])/,(m,open,pc,sp,close)=>open+(isPhone?sp:pc)+close),()=>$('sm').textContent=L[6])}
 if(id==='sx')window.open('https://x.com/intent/post?text='+encodeURIComponent(shotText),'_blank','noopener')};
 render();
 </script><script data-goatcounter="https://teacherofn102.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
