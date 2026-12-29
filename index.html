@@ -182,7 +182,7 @@ if(lo<-1)text(sg(lo),150,Y(lo)+8,24,'#93abc3','right');
 box(1210,200);const t=a.reduce((p,q)=>p+q,0),cols=[60,310,760,880,1020];
 ['date','bd','draw','cnt','diff'].forEach((k,i)=>text(tr(k),cols[i],1265,28,'#93abc3',i<2?'left':'right'));
 [last.slice(2),a.join(' '),a.length,t,sg(t-a.length*E)].forEach((s,i)=>text(String(s),cols[i],1340,34,'#e6f0fa',i<2?'left':'right',i==1?340:220));
-shotText=SH[lang][7].replace('{0}',last).replace('{1}',a.length).replace('{2}',t)+'\n#NIKKE #moduleDropLog\nhttps://teacherofn102.github.io/module-drop-log/';
+shotText=SH[lang][7].replace('{0}',last).replace('{1}',a.length).replace('{2}',t)+' '+VS[lang][0]+(lang==='en'?' ':'')+sg(t-a.length*E)+({ja:'（全体{0}）',en:' (overall {0})',ko:' (전체 {0})','zh-Hans':'（累计{0}）','zh-Hant':'（累計{0}）'})[lang].replace('{0}',sg(keys.reduce((x,k)=>x+data[k].reduce((p,q)=>p+q,0)-data[k].length*E,0)))+'\n#NIKKE #moduleDropLog\nhttps://teacherofn102.github.io/module-drop-log/';
 return c}
 function closeShot(){$('share').hidden=true}
 $('sb').onclick=()=>{const c=draw();if(!c)return;const L=SH[lang],url=c.toDataURL('image/png');
