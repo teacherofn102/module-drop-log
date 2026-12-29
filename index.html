@@ -19,15 +19,19 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,t
 #days th,#days td{text-align:center;white-space:nowrap}.op,#days .br{font-size:12px;word-spacing:0;padding:4px 3px;font-variant-numeric:tabular-nums}.yr{font-size:.5em}tr.sel{background:color-mix(in srgb,var(--cy) 28%,transparent)}#count,#luck{margin:4px 0}
 svg{width:100%;height:auto;display:block}small{color:var(--sub)}
 #days td,#days th{padding:6px 1px;font-size:13px}#days button{padding:4px 2px}#days .br{padding:4px 2px;font-size:11px;letter-spacing:0}main section:has(#days){padding:12px 4px}#file{max-width:100%}
+#lang{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}#lang button{font-size:13px;padding:4px 8px}#lang [aria-pressed=true]{border:2px solid var(--cy);font-weight:700}
 </style></head><body><main>
-<h1>モジュール観測記録</h1>
-<h2>集計</h2><section><div>集計開始日 <span id="from"></span></div>
+<div id="lang"><button data-lang="ja" lang="ja">日本語</button><button data-lang="en" lang="en">English</button><button data-lang="ko" lang="ko">한국어</button><button data-lang="zh-Hans" lang="zh-Hans">简体中文</button><button data-lang="zh-Hant" lang="zh-Hant">繁體中文</button></div><h1 data-t="title"></h1>
+<h2 data-t="sum"></h2><section><div><span data-t="from"></span> <span id="from"></span></div>
 <div id="count"></div><div id="diff"></div><div id="luck"></div><table id="stats"></table></section>
-<h2>期待値との累積差</h2><section id="chart"></section>
-<h2>日ごとの記録</h2><section><button id="new" disabled>追加</button> <small id="status">読み込み中…</small><div style="overflow-x:auto"><table id="days"></table></div><button id="old" disabled>追加</button></section>
-<h2>エクスポート・インポート</h2><section><p><button data-exp="csv">CSV出力</button> <button data-exp="tsv">TSV出力</button> <button data-exp="ssv">SSV出力</button></p><label>読み込み <input type="file" id="file" accept=".csv,.tsv,.ssv,.txt"></label><div id="imp"></div></section></main><div id="pop" hidden></div><script>
+<h2 data-t="chart"></h2><section id="chart"></section>
+<h2 data-t="days"></h2><section><button id="new" data-t="add" disabled></button> <small id="status"></small><div style="overflow-x:auto"><table id="days"></table></div><button id="old" data-t="add" disabled></button></section>
+<h2 data-t="io"></h2><section><p><button data-exp="csv" data-t="csv"></button> <button data-exp="tsv" data-t="tsv"></button> <button data-exp="ssv" data-t="ssv"></button></p><label><span data-t="load"></span> <input type="file" id="file" accept=".csv,.tsv,.ssv,.txt"></label><div id="imp"></div></section></main><div id="pop" hidden></div><script>
 const E=.69*(.700963+2*.289037+.03),$=i=>document.getElementById(i);
-const STORE='module-log';
+const STORE='module-log',T={"ja": {"title": "モジュール観測記録", "sum": "集計", "chart": "期待値との累積差", "days": "日ごとの記録", "io": "エクスポート・インポート", "from": "集計開始日", "add": "追加", "csv": "CSV出力", "tsv": "TSV出力", "ssv": "SSV出力", "load": "読み込み", "draws": "抽選数 {0}", "unit": "{0}個", "lo": "{0}個以下になる確率 {1}%（約{2}人に1人の運の悪さ）", "hi": "{0}個以上になる確率 {1}%（約{2}人に1人の運の良さ）", "exp": "期待値", "act": "実測値", "mod": "モジュール", "rate": "ドロップ率", "r1": "1個の割合", "r2": "2個の割合", "r3": "3個の割合", "nochart": "この期間の記録はまだありません", "op": "操作", "date": "日付", "bd": "内訳", "draw": "抽選", "cnt": "個数", "diff": "差", "del": "削除", "conf": "確定", "edit": "内訳を修正", "newrec": "記録を追加", "editrec": "{0}の記録を修正", "summary": "抽選{0}回、合計{1}個：{2}", "none": "まだ入力がありません", "undo": "最後の1件を取り消す", "save": "保存", "cancel": "やめる", "saved": "保存しました", "fail": "このブラウザでは保存できません。閉じる前にCSV出力してください。", "ready": "記録はこのブラウザに保存されます", "badline": "{0}行目を読めないため、読み込みを中止しました。", "badfile": "ファイルを読めませんでした。", "will": "{0}日分を読み込みます。同じ日付の記録は上書きされます。", "go": "読み込む", "nodata": "読み込めるデータがありません。", "done": "{0}日分を反映しました。"}, "en": {"title": "Module Drop Log", "sum": "Summary", "chart": "Cumulative difference from expected", "days": "Daily records", "io": "Export / Import", "from": "Start date", "add": "Add", "csv": "Export CSV", "tsv": "Export TSV", "ssv": "Export SSV", "load": "Import", "draws": "Draws: {0}", "unit": "{0} modules", "lo": "Chance of {0} or fewer: {1}% (bad luck, about 1 in {2})", "hi": "Chance of {0} or more: {1}% (good luck, about 1 in {2})", "exp": "Expected", "act": "Actual", "mod": "Modules", "rate": "Drop rate", "r1": "Share of 1", "r2": "Share of 2", "r3": "Share of 3", "nochart": "No records yet", "op": "Action", "date": "Date", "bd": "Results", "draw": "Draws", "cnt": "Total", "diff": "Diff", "del": "Delete", "conf": "Confirm", "edit": "Edit results", "newrec": "Add record", "editrec": "Edit {0}", "summary": "Draws: {0}, total: {1} — {2}", "none": "nothing entered yet", "undo": "Undo last entry", "save": "Save", "cancel": "Cancel", "saved": "Saved", "fail": "This browser cannot save. Export a CSV before closing.", "ready": "Records are saved in this browser", "badline": "Line {0} could not be read. Import canceled.", "badfile": "The file could not be read.", "will": "{0} day(s) will be imported. Matching dates are overwritten.", "go": "Import", "nodata": "No data to import.", "done": "{0} day(s) imported."}, "ko": {"title": "모듈 드롭 기록", "sum": "통계", "chart": "기댓값 대비 누적 차이", "days": "일별 기록", "io": "내보내기 / 가져오기", "from": "집계 시작일", "add": "추가", "csv": "CSV 내보내기", "tsv": "TSV 내보내기", "ssv": "SSV 내보내기", "load": "가져오기", "draws": "추첨 수 {0}", "unit": "{0}개", "lo": "{0}개 이하일 확률 {1}% (약 {2}명 중 1명의 불운)", "hi": "{0}개 이상일 확률 {1}% (약 {2}명 중 1명의 행운)", "exp": "기댓값", "act": "실측값", "mod": "모듈", "rate": "드롭률", "r1": "1개 비율", "r2": "2개 비율", "r3": "3개 비율", "nochart": "아직 기록이 없습니다", "op": "관리", "date": "날짜", "bd": "내역", "draw": "추첨", "cnt": "개수", "diff": "차이", "del": "삭제", "conf": "확인", "edit": "내역 수정", "newrec": "기록 추가", "editrec": "{0} 기록 수정", "summary": "추첨 {0}회, 합계 {1}개: {2}", "none": "아직 입력이 없습니다", "undo": "마지막 항목 취소", "save": "저장", "cancel": "취소", "saved": "저장했습니다", "fail": "이 브라우저에서는 저장할 수 없습니다. 닫기 전에 CSV를 내보내세요.", "ready": "기록은 이 브라우저에 저장됩니다", "badline": "{0}번째 줄을 읽을 수 없어 가져오기를 중단했습니다.", "badfile": "파일을 읽을 수 없습니다.", "will": "{0}일분을 가져옵니다. 같은 날짜의 기록은 덮어씁니다.", "go": "가져오기", "nodata": "가져올 데이터가 없습니다.", "done": "{0}일분을 반영했습니다."}, "zh-Hans": {"title": "模组掉落记录", "sum": "统计", "chart": "与期望值的累计差", "days": "每日记录", "io": "导出 / 导入", "from": "统计起始日", "add": "添加", "csv": "导出CSV", "tsv": "导出TSV", "ssv": "导出SSV", "load": "导入", "draws": "抽取次数 {0}", "unit": "{0}个", "lo": "获得{0}个及以下的概率 {1}%（约{2}人中1人的坏运气）", "hi": "获得{0}个及以上的概率 {1}%（约{2}人中1人的好运气）", "exp": "期望值", "act": "实测值", "mod": "模组", "rate": "掉落率", "r1": "1个占比", "r2": "2个占比", "r3": "3个占比", "nochart": "暂无记录", "op": "操作", "date": "日期", "bd": "明细", "draw": "抽取", "cnt": "个数", "diff": "差值", "del": "删除", "conf": "确定", "edit": "修改明细", "newrec": "添加记录", "editrec": "修改{0}的记录", "summary": "抽取{0}次，共{1}个：{2}", "none": "尚未输入", "undo": "撤销最后一条", "save": "保存", "cancel": "取消", "saved": "已保存", "fail": "此浏览器无法保存。关闭前请导出CSV。", "ready": "记录保存在此浏览器中", "badline": "第{0}行无法读取，已中止导入。", "badfile": "无法读取文件。", "will": "将导入{0}天的记录，相同日期会被覆盖。", "go": "导入", "nodata": "没有可导入的数据。", "done": "已导入{0}天的记录。"}, "zh-Hant": {"title": "模組掉落紀錄", "sum": "統計", "chart": "與期望值的累計差", "days": "每日紀錄", "io": "匯出 / 匯入", "from": "統計起始日", "add": "新增", "csv": "匯出CSV", "tsv": "匯出TSV", "ssv": "匯出SSV", "load": "匯入", "draws": "抽取次數 {0}", "unit": "{0}個", "lo": "獲得{0}個以下的機率 {1}%（約{2}人中1人的壞運氣）", "hi": "獲得{0}個以上的機率 {1}%（約{2}人中1人的好運氣）", "exp": "期望值", "act": "實測值", "mod": "模組", "rate": "掉落率", "r1": "1個占比", "r2": "2個占比", "r3": "3個占比", "nochart": "尚無紀錄", "op": "操作", "date": "日期", "bd": "明細", "draw": "抽取", "cnt": "個數", "diff": "差值", "del": "刪除", "conf": "確定", "edit": "修改明細", "newrec": "新增紀錄", "editrec": "修改{0}的紀錄", "summary": "抽取{0}次，共{1}個：{2}", "none": "尚未輸入", "undo": "復原最後一筆", "save": "儲存", "cancel": "取消", "saved": "已儲存", "fail": "此瀏覽器無法儲存。關閉前請匯出CSV。", "ready": "紀錄儲存在此瀏覽器中", "badline": "第{0}行無法讀取，已中止匯入。", "badfile": "無法讀取檔案。", "will": "將匯入{0}天的紀錄，相同日期會被覆寫。", "go": "匯入", "nodata": "沒有可匯入的資料。", "done": "已匯入{0}天的紀錄。"}};
+const guess=()=>{const l=navigator.language;return l.startsWith('ja')?'ja':l.startsWith('ko')?'ko':/^zh.*(TW|HK|MO|Hant)/i.test(l)?'zh-Hant':l.startsWith('zh')?'zh-Hans':'en'};
+let lang='',st='ready';try{lang=localStorage.getItem(STORE+'-lang')}catch(e){}if(!T[lang])lang=guess();
+const tr=(k,...a)=>T[lang][k].replace(/\{(\d)\}/g,(_,i)=>a[i]);
 function load(){const o={};try{const s=JSON.parse(localStorage.getItem(STORE))||{};for(const k in s)if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(s[k]))o[k]=s[k].map(Number).filter(x=>[0,1,2,3].includes(x))}catch(e){}return o}
 let data=load(),col=true,editKey='',draft=[],delKey='',sel='';
 const d=new Date(),pad=n=>String(n).padStart(2,'0');
@@ -35,32 +39,36 @@ const today=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 let adding=false;
 const sum=a=>a.reduce((x,y)=>x+y,0),sg=x=>(x>=0?'+':'')+x.toFixed(1);
 function render(){
+document.documentElement.lang=lang;document.title=tr('title');
+document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));
+document.querySelectorAll('[data-lang]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.lang===lang));
+$('status').textContent=tr(st);
 $('new').disabled=$('old').disabled=!col;
 const keys=Object.keys(data).filter(k=>data[k].length).sort();
 $('from').textContent=(keys[0]||'-').replace(/[^0-9-]/g,'');
 const all=keys.flatMap(k=>data[k]),n=all.length,t=sum(all),box=all.filter(x=>x).length,c=v=>all.filter(x=>x==v).length,pc=(a,b)=>b?(a/b*100).toFixed(1)+'%':'-';
-$('diff').textContent=sg(t-n*E)+'個';$('diff').style.color=t<n*E?'var(--am)':'var(--cy)';
-$('count').textContent=`抽選数 ${n}`;
+$('diff').textContent=tr('unit',sg(t-n*E));$('diff').style.color=t<n*E?'var(--am)':'var(--cy)';
+$('count').textContent=tr('draws',n);
 let dist=[1];const P=[.31,.69*.700963,.69*.289037,.69*.01];
 for(let i=0;i<n;i++){const q=new Array(dist.length+3).fill(0);dist.forEach((a,j)=>P.forEach((b,m)=>q[j+m]+=a*b));dist=q}
 const low=t<n*E,prob=Math.min(1,sum(low?dist.slice(0,t+1):dist.slice(t)));
-$('luck').textContent=n?`${t}個${low?'以下':'以上'}になる確率 ${(prob*100).toPrecision(3)}%（約${Math.round(1/prob).toLocaleString()}人に1人の運の${low?'悪さ':'良さ'}）`:'';
-$('stats').innerHTML='<tr><th></th><th>期待値</th><th>実測値</th></tr>'+[['モジュール',(n*E).toFixed(1),t],['ドロップ率','69%',pc(box,n)],['1個の割合','70.1%',pc(c(1),box)],['2個の割合','28.9%',pc(c(2),box)],['3個の割合','1.0%',pc(c(3),box)]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+$('luck').textContent=n?tr(low?'lo':'hi',t,(prob*100).toPrecision(3),Math.round(1/prob).toLocaleString(lang)):'';
+$('stats').innerHTML=`<tr><th></th><th>${tr('exp')}</th><th>${tr('act')}</th></tr>`+[[tr('mod'),(n*E).toFixed(1),t],[tr('rate'),'69%',pc(box,n)],[tr('r1'),'70.1%',pc(c(1),box)],[tr('r2'),'28.9%',pc(c(2),box)],[tr('r3'),'1.0%',pc(c(3),box)]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
 let s=0;const v=keys.map(k=>s+=sum(data[k])-data[k].length*E);
 const hi=Math.max(1,...v),lo=Math.min(-1,...v),y=a=>10+(hi-a)/(hi-lo)*180,x=i=>48+i/Math.max(1,v.length-1)*450;
 const txt=(px,py,t)=>`<text x="${px}" y="${py}" font-size="12" fill="var(--sub)">${t}</text>`;
-$('chart').innerHTML=v.length?`<svg viewBox="0 0 520 215" role="img" aria-label="累積差の折れ線グラフ"><line x1="48" x2="510" y1="${y(0)}" y2="${y(0)}" stroke="var(--sub)" stroke-dasharray="4"/><polyline fill="none" stroke="var(--cy)" stroke-width="2.5" points="${v.map((a,i)=>x(i)+','+y(a)).join(' ')}"/><circle cx="${x(v.length-1)}" cy="${y(v.at(-1))}" r="4" fill="var(--cy)"/>${txt(0,y(0)+4,'0')}${y(0)-y(hi)>14?txt(0,18,sg(hi)):""}${txt(0,193,sg(lo))}${[...new Set([0,1,2,3,4].map(i=>Math.round(i*(v.length-1)/4)))].map(i=>`<text x="${x(i)}" y="212" font-size="12" text-anchor="middle" fill="var(--sub)">${keys[i].slice(5).replace(/[^0-9-]/g,'').replace('-','/')}</text>`).join('')}</svg>`:'この期間の記録はまだありません';
+$('chart').innerHTML=v.length?`<svg viewBox="0 0 520 215" role="img" aria-label="${tr('chart')}"><line x1="48" x2="510" y1="${y(0)}" y2="${y(0)}" stroke="var(--sub)" stroke-dasharray="4"/><polyline fill="none" stroke="var(--cy)" stroke-width="2.5" points="${v.map((a,i)=>x(i)+','+y(a)).join(' ')}"/><circle cx="${x(v.length-1)}" cy="${y(v.at(-1))}" r="4" fill="var(--cy)"/>${txt(0,y(0)+4,'0')}${y(0)-y(hi)>14?txt(0,18,sg(hi)):""}${txt(0,193,sg(lo))}${[...new Set([0,1,2,3,4].map(i=>Math.round(i*(v.length-1)/4)))].map(i=>`<text x="${x(i)}" y="212" font-size="12" text-anchor="middle" fill="var(--sub)">${keys[i].slice(5).replace(/[^0-9-]/g,'').replace('-','/')}</text>`).join('')}</svg>`:tr('nochart');
 const off=col?'':' disabled';
-$('days').innerHTML='<tr><th>操作</th><th>日付</th><th>内訳</th><th>抽選</th><th>個数</th><th>差</th></tr>'+keys.slice().reverse().map(k=>{
+$('days').innerHTML='<tr>'+['op','date','bd','draw','cnt','diff'].map(k=>`<th>${tr(k)}</th>`).join('')+'</tr>'+keys.slice().reverse().map(k=>{
 const a=data[k],key=k.replace(/[^0-9-]/g,''),btn=(act,label,i='')=>`<button data-act="${act}" data-k="${key}" data-i="${i}"${off}>${label}</button>`;
-let h=`<tr data-row="${key}"${sel===k?' class="sel"':''}><td>${btn('del',delKey===k?'確定':'削除')}</td><td><span class="yr">${key.slice(2,5)}</span>${key.slice(5)}</td><td><button class="br" data-act="edit" data-k="${key}" aria-label="${key}の内訳を修正"${off}>${a.map(Number).join(' ')}</button></td><td>${a.length}</td><td>${sum(a)}</td><td>${sg(sum(a)-a.length*E)}</td></tr>`;
+let h=`<tr data-row="${key}"${sel===k?' class="sel"':''}><td>${btn('del',tr(delKey===k?'conf':'del'))}</td><td><span class="yr">${key.slice(2,5)}</span>${key.slice(5)}</td><td><button class="br" data-act="edit" data-k="${key}" aria-label="${key} ${tr('edit')}"${off}>${a.map(Number).join(' ')}</button></td><td>${a.length}</td><td>${sum(a)}</td><td>${sg(sum(a)-a.length*E)}</td></tr>`;
 return h}).join('');
 const pbtn=(act,label)=>`<button data-act="${act}" data-k="${editKey}">${label}</button>`;
 $('pop').hidden=!editKey;
-$('pop').innerHTML=editKey?`<div class="box" role="dialog" aria-modal="true" aria-label="記録の修正">${adding?`<h2>記録を追加</h2><label>日付 <input type="date" id="pd" value="${editKey}"></label>`:`<h2>${editKey.replace(/[^0-9-]/g,'')}の記録を修正</h2>`}<div class="k">${[0,1,2,3].map(v=>`<button data-act="add" data-k="${editKey}" data-i="${v}">${v}</button>`).join('')}</div><p>抽選${draft.length}回、合計${sum(draft)}個：${draft.join(' ')||'まだ入力がありません'}</p><p>${pbtn('pop','最後の1件を取り消す')}</p><p>${pbtn('ok','保存')} ${pbtn('cancel','やめる')}</p></div>`:'';
+$('pop').innerHTML=editKey?`<div class="box" role="dialog" aria-modal="true" aria-label="${tr('newrec')}">${adding?`<h2>${tr('newrec')}</h2><label>${tr('date')} <input type="date" id="pd" value="${editKey}"></label>`:`<h2>${tr('editrec',editKey.replace(/[^0-9-]/g,''))}</h2>`}<div class="k">${[0,1,2,3].map(v=>`<button data-act="add" data-k="${editKey}" data-i="${v}">${v}</button>`).join('')}</div><p>${tr('summary',draft.length,sum(draft),draft.join(' ')||tr('none'))}</p><p>${pbtn('pop',tr('undo'))}</p><p>${pbtn('ok',tr('save'))} ${pbtn('cancel',tr('cancel'))}</p></div>`:'';
 }
 function save(k,a){data=load();data[k]=a;let ok=true;try{localStorage.setItem(STORE,JSON.stringify(data))}catch(e){ok=false}render();
-$('status').textContent=ok?'保存しました':'このブラウザでは保存できません。閉じる前にCSV出力してください。'}
+st=ok?'saved':'fail';$('status').textContent=tr(st)}
 addEventListener('storage',()=>{data=load();render()});
 $('days').onclick=e=>{const b=e.target.closest('button'),r=e.target.closest('tr[data-row]');
 if(!b){if(r){sel=sel===r.dataset.row?'':r.dataset.row;render()}return}if(!col)return;const{act,k}=b.dataset;if(!act)return;
@@ -90,12 +98,11 @@ const m=day.match(/^(\d{4}|\d{2})[-\/](\d{1,2})[-\/](\d{1,2})$/);if(!m){if(!i)re
 const k=`${m[1].length==2?'20':''}${m[1]}-${pad(m[2])}-${pad(m[3])}`;
 if(isNaN(Date.parse(k))||!vals.every(x=>/^[0-3]$/.test(x)))throw i+1;out[k]=vals.map(Number)});return out}
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;pending=null;
-try{pending=parse(await f.text())}catch(n){$('imp').textContent=typeof n==='number'?`${n}行目を読めないため、読み込みを中止しました。`:'ファイルを読めませんでした。';return}
-const c=Object.keys(pending).length;$('imp').innerHTML=c?`<p>${c}日分を読み込みます。同じ日付の記録は上書きされます。</p><button id="go">読み込む</button> <button id="no">やめる</button>`:'読み込めるデータがありません。'};
-$('imp').onclick=e=>{if(e.target.id==='go'){if(!col){$('imp').textContent='保存先に接続できないため、読み込めません。';return}
-const list=Object.entries(pending).filter(([k,v])=>v.join()!==(data[k]||[]).join());list.forEach(([k,v])=>save(k,v));
-$('imp').textContent=`${list.length}日分を反映しました。保存状況は「日ごとの記録」の上に表示されます。`}
+try{pending=parse(await f.text())}catch(n){$('imp').textContent=typeof n==='number'?tr('badline',n):tr('badfile');return}
+const c=Object.keys(pending).length;$('imp').innerHTML=c?`<p>${tr('will',c)}</p><button id="go">${tr('go')}</button> <button id="no">${tr('cancel')}</button>`:tr('nodata')};
+$('imp').onclick=e=>{if(e.target.id==='go'){const list=Object.entries(pending).filter(([k,v])=>v.join()!==(data[k]||[]).join());list.forEach(([k,v])=>save(k,v));
+$('imp').textContent=tr('done',list.length)}
 else if(e.target.id==='no')$('imp').textContent='';else return;pending=null;$('file').value=''};
-$('status').textContent='記録はこのブラウザに保存されます';
+$('lang').onclick=e=>{const l=e.target.dataset.lang;if(!l)return;lang=l;try{localStorage.setItem(STORE+'-lang',l)}catch(x){}pending=null;$('imp').textContent='';$('file').value='';render()};
 render();
 </script></body></html>
