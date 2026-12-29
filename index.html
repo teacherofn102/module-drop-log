@@ -23,8 +23,9 @@ svg{width:100%;height:auto;display:block}small{color:var(--sub)}
 #help{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}#help[hidden]{display:none}#help ul{padding-left:20px}
 #sb{border:2px solid var(--cy);font-weight:700;padding:8px 20px}#share{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px;z-index:40}#share[hidden]{display:none}#share a{color:var(--cy)}
 #pt{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px}
+#th [aria-pressed=true]{border:2px solid var(--cy);font-weight:700}
 </style></head><body><main>
-<div id="lang"><button data-lang="ja" lang="ja">日本語</button><button data-lang="en" lang="en">English</button><button data-lang="ko" lang="ko">한국어</button><button data-lang="zh-Hans" lang="zh-Hans">简体中文</button><button data-lang="zh-Hant" lang="zh-Hant">繁體中文</button></div><button id="hb"></button><div id="help" hidden></div><h1 data-t="title"></h1>
+<div id="lang"><button data-lang="ja" lang="ja">日本語</button><button data-lang="en" lang="en">English</button><button data-lang="ko" lang="ko">한국어</button><button data-lang="zh-Hans" lang="zh-Hans">简体中文</button><button data-lang="zh-Hant" lang="zh-Hant">繁體中文</button></div><button id="hb"></button> <span id="th"><button data-th="light"></button> <button data-th="dark"></button></span><div id="help" hidden></div><h1 data-t="title"></h1>
 <button id="sb"></button><div id="share" hidden></div><h2 data-t="sum"></h2><section><div><span data-t="from"></span> <span id="from"></span></div>
 <div id="count"></div><div id="diff"></div><div id="luck"></div><table id="stats"></table></section>
 <h2 data-t="chart"></h2><section id="chart"></section>
@@ -56,7 +57,12 @@ const AC={ja:'累計アクセス数',en:'Total visits',ko:'누적 방문수','zh
 let visits='';
 const showVisits=()=>{$('ac').hidden=!visits;$('ac').textContent=AC[lang]+': '+visits};
 fetch('https://teacherofn102.goatcounter.com/counter/TOTAL.json').then(r=>r.ok?r.json():Promise.reject()).then(j=>{visits=String(j.count||'');showVisits()}).catch(()=>{});
+const TH={ja:['ライト','ダーク'],en:['Light','Dark'],ko:['라이트','다크'],'zh-Hans':['浅色','深色'],'zh-Hant':['淺色','深色']};
+let theme='';try{theme=localStorage.getItem(STORE+'-theme')}catch(e){}
+if(theme!=='light'&&theme!=='dark')theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
 function render(){
+document.documentElement.dataset.theme=theme;
+document.querySelectorAll('[data-th]').forEach(b=>{const d=b.dataset.th;b.textContent=(d==='light'?'☀ ':'🌙 ')+TH[lang][d==='light'?0:1];b.setAttribute('aria-pressed',d===theme)});
 showVisits();
 document.documentElement.lang=lang;document.title=tr('title');
 document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));
@@ -136,6 +142,7 @@ else if(e.target.id==='no')$('imp').textContent='';else return;pending=null;$('f
 $('hb').onclick=()=>{helpOpen=true;render()};
 $('help').onclick=e=>{if(e.target===$('help')||e.target.id==='hc'){helpOpen=false;render()}};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&helpOpen){helpOpen=false;render()}});
+$('th').onclick=e=>{const t=e.target.dataset.th;if(!t)return;theme=t;try{localStorage.setItem(STORE+'-theme',t)}catch(x){}render()};
 $('lang').onclick=e=>{const l=e.target.dataset.lang;if(!l)return;lang=l;try{localStorage.setItem(STORE+'-lang',l)}catch(x){}pending=null;$('imp').textContent='';$('file').value='';render()};
 let shot=null,shotText='';
 const CP={ja:'画像をコピー',en:'Copy image',ko:'이미지 복사','zh-Hans':'复制图片','zh-Hant':'複製圖片'};
