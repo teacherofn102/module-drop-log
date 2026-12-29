@@ -140,6 +140,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&helpOpen){helpOpen=false;ren
 $('th').onclick=e=>{const t=e.target.dataset.th;if(!t)return;theme=t;try{localStorage.setItem(STORE+'-theme',t)}catch(x){}render()};
 $('lang').onclick=e=>{const l=e.target.dataset.lang;if(!l)return;lang=l;try{localStorage.setItem(STORE+'-lang',l)}catch(x){}pending=null;$('imp').textContent='';render()};
 let shot=null,shotText='';
+const isPhone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
 const CP={ja:'画像をコピー',en:'Copy image',ko:'이미지 복사','zh-Hans':'复制图片','zh-Hant':'複製圖片'};
 function draw(){
 const keys=Object.keys(data).filter(k=>data[k].length).sort();if(!keys.length)return null;
@@ -169,13 +170,12 @@ return c}
 function closeShot(){$('share').hidden=true;shot=null}
 $('sb').onclick=()=>{const c=draw();if(!c)return;const L=SH[lang],url=c.toDataURL('image/png');
 c.toBlob(b=>{shot=b;
-$('share').innerHTML=`<div class="box" role="dialog" aria-modal="true"><img src="${url}" alt="" style="max-width:100%"><p id="sm"></p><p><button id="sy">${CP[lang]}</button> <button id="sx">${L[1]}</button> ${navigator.canShare&&navigator.canShare({files:[new File([b],'module-log.png',{type:'image/png'})]})?`<button id="sn">${L[2]}</button>`:''} <button id="sc">${L[4]}</button></p></div>`;
+$('share').innerHTML=`<div class="box" role="dialog" aria-modal="true"><img src="${url}" alt="" style="max-width:100%"><p id="sm"></p><p><button id="sy">${CP[lang]}</button> <button id="sx">${L[1]}</button> <button id="sc">${L[4]}</button></p></div>`;
 $('share').hidden=false},'image/png')};
 $('share').onclick=e=>{const id=e.target.id,L=SH[lang];
 if(id==='sc'||e.target===$('share'))closeShot();
-if(id==='sn')navigator.share({files:[new File([shot],'module-log.png',{type:'image/png'})],text:shotText}).catch(()=>{});
 if(id==='sy'){let p;try{p=navigator.clipboard.write([new ClipboardItem({'image/png':shot})])}catch(x){p=Promise.reject(x)}
-p.then(()=>$('sm').textContent=L[5],()=>$('sm').textContent=L[6])}
+p.then(()=>$('sm').textContent=L[5].replace(/([（(])\s*(Ctrl\+V)\s*[／\/]\s*(.*?)([）)])/,(m,open,pc,sp,close)=>open+(isPhone?sp:pc)+close),()=>$('sm').textContent=L[6])}
 if(id==='sx')window.open('https://x.com/intent/post?text='+encodeURIComponent(shotText),'_blank','noopener')};
 render();
 </script><script data-goatcounter="https://teacherofn102.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
