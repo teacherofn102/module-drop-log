@@ -21,9 +21,10 @@ svg{width:100%;height:auto;display:block}small{color:var(--sub)}
 #days td,#days th{padding:6px 1px;font-size:13px}#days button{padding:4px 2px}#days .br{padding:4px 2px;font-size:11px;letter-spacing:0}main section:has(#days){padding:12px 4px}#file{max-width:100%}
 #lang{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}#lang button{font-size:13px;padding:4px 8px}#lang [aria-pressed=true]{border:2px solid var(--cy);font-weight:700}
 #help{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}#help[hidden]{display:none}#help ul{padding-left:20px}
+#sb{border:2px solid var(--cy);font-weight:700;padding:8px 20px}#share{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px;z-index:40}#share[hidden]{display:none}#share a{color:var(--cy)}
 </style></head><body><main>
 <div id="lang"><button data-lang="ja" lang="ja">日本語</button><button data-lang="en" lang="en">English</button><button data-lang="ko" lang="ko">한국어</button><button data-lang="zh-Hans" lang="zh-Hans">简体中文</button><button data-lang="zh-Hant" lang="zh-Hant">繁體中文</button></div><button id="hb"></button><div id="help" hidden></div><h1 data-t="title"></h1>
-<h2 data-t="sum"></h2><section><div><span data-t="from"></span> <span id="from"></span></div>
+<button id="sb"></button><div id="share" hidden></div><h2 data-t="sum"></h2><section><div><span data-t="from"></span> <span id="from"></span></div>
 <div id="count"></div><div id="diff"></div><div id="luck"></div><table id="stats"></table></section>
 <h2 data-t="chart"></h2><section id="chart"></section>
 <h2 data-t="days"></h2><section><button id="new" data-t="add" disabled></button> <small id="status"></small><div style="overflow-x:auto"><table id="days"></table></div><button id="old" data-t="add" disabled></button></section>
@@ -40,11 +41,18 @@ const d=new Date(),pad=n=>String(n).padStart(2,'0');
 const today=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 let adding=false;
 const sum=a=>a.reduce((x,y)=>x+y,0),sg=x=>(x>=0?'+':'')+x.toFixed(1);
+const SH={
+ja:['Xに投稿','Xを開く','共有メニュー','画像を保存','閉じる','画像をコピーしました。投稿画面に貼り付け（Ctrl+V／長押し）してください。','画像をコピーできませんでした。上の画像を右クリック（スマホは長押し）してコピーしてください。','{0}の収穫：抽選{1}回でモジュール{2}個'],
+en:['Post to X','Open X','Share menu','Save image','Close','Image copied. Paste it into your post (Ctrl+V / long press).','Could not copy. Right-click or long-press the image above to copy it.','Haul for {0}: {2} modules from {1} draws'],
+ko:['X에 게시','X 열기','공유 메뉴','이미지 저장','닫기','이미지를 복사했습니다. 게시 화면에 붙여넣으세요 (Ctrl+V / 길게 누르기).','복사할 수 없습니다. 위 이미지를 우클릭(길게 누르기)해 복사하세요.','{0} 수확: 추첨 {1}회, 모듈 {2}개'],
+'zh-Hans':['发布到X','打开X','分享菜单','保存图片','关闭','图片已复制，请在发帖框中粘贴（Ctrl+V／长按）。','无法复制，请右键点击（或长按）上方图片进行复制。','{0}的收获：抽取{1}次，模组{2}个'],
+'zh-Hant':['發佈到X','開啟X','分享選單','儲存圖片','關閉','圖片已複製，請在發文框中貼上（Ctrl+V／長按）。','無法複製，請右鍵點擊（或長按）上方圖片進行複製。','{0}的收穫：抽取{1}次，模組{2}個']};
 function render(){
 document.documentElement.lang=lang;document.title=tr('title');
 document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));
 document.querySelectorAll('[data-lang]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.lang===lang));
 $('status').textContent=tr(st);
+$('sb').textContent=SH[lang][0];$('sb').disabled=!Object.values(data).some(a=>a.length);
 const[hn,hc,...steps]=HELP[lang];$('hb').textContent='？ '+hn;$('help').hidden=!helpOpen;
 $('help').innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="${hn}"><h2>${hn}</h2><ul>${steps.map(s=>`<li>${s}</li>`).join('')}</ul><button id="hc">${hc}</button></div>`;
 $('new').disabled=$('old').disabled=!col;
@@ -111,5 +119,43 @@ $('hb').onclick=()=>{helpOpen=true;render()};
 $('help').onclick=e=>{if(e.target===$('help')||e.target.id==='hc'){helpOpen=false;render()}};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&helpOpen){helpOpen=false;render()}});
 $('lang').onclick=e=>{const l=e.target.dataset.lang;if(!l)return;lang=l;try{localStorage.setItem(STORE+'-lang',l)}catch(x){}pending=null;$('imp').textContent='';$('file').value='';render()};
+let shot=null,shotText='';
+const CP={ja:'画像をコピー',en:'Copy image',ko:'이미지 복사','zh-Hans':'复制图片','zh-Hant':'複製圖片'};
+function draw(){
+const keys=Object.keys(data).filter(k=>data[k].length).sort();if(!keys.length)return null;
+const last=keys.at(-1),a=data[last],c=document.createElement('canvas');c.width=1080;c.height=1440;const g=c.getContext('2d');
+const text=(s,x,y,size=32,col='#e6f0fa',al='left',max)=>{g.font=`${size}px system-ui,sans-serif`;g.fillStyle=col;g.textAlign=al;g.fillText(s,x,y,max)};
+const box=(y,h)=>{g.fillStyle='#132338';g.fillRect(30,y,1020,h)};
+g.fillStyle='#0b1624';g.fillRect(0,0,1080,1440);
+text(tr('title'),40,70,44);box(100,650);
+text(tr('from')+' '+keys[0],60,150,30);text($('count').textContent,60,195,30);
+text($('diff').textContent,60,285,76,$('diff').style.color.includes('am')?'#ffb648':'#4db8ff');
+text($('luck').textContent,60,340,30,'#e6f0fa','left',960);
+[...$('stats').rows].forEach((r,i)=>{const y=405+i*56,[l,e,v]=[...r.cells].map(x=>x.textContent);text(l,60,y);text(e,740,y,32,'#e6f0fa','right');text(v,1020,y,32,'#e6f0fa','right');g.fillStyle='#2a425e';g.fillRect(50,y+17,980,2)});
+box(780,400);text(tr('chart'),60,830,32);
+let s=0;const v=keys.map(k=>s+=data[k].reduce((p,q)=>p+q,0)-data[k].length*E),hi=Math.max(0,...v),lo=Math.min(-1,...v);
+const X=i=>170+i/Math.max(1,v.length-1)*840,Y=n=>870+(hi-n)/(hi-lo)*250;
+g.strokeStyle='#93abc3';g.lineWidth=2;g.setLineDash([10,8]);g.beginPath();g.moveTo(170,Y(0));g.lineTo(1010,Y(0));g.stroke();g.setLineDash([]);
+g.strokeStyle='#4db8ff';g.lineWidth=5;g.beginPath();v.forEach((n,i)=>i?g.lineTo(X(i),Y(n)):g.moveTo(X(i),Y(n)));g.stroke();
+g.fillStyle='#4db8ff';g.beginPath();g.arc(X(v.length-1),Y(v.at(-1)),8,0,7);g.fill();
+text('0',150,Y(0)+8,24,'#93abc3','right');
+if(lo<-1)text(sg(lo),150,Y(lo)+8,24,'#93abc3','right');
+[...new Set([0,1,2,3,4].map(i=>Math.round(i*(v.length-1)/4)))].forEach(i=>text(keys[i].slice(5).replace('-','/'),X(i),1160,24,'#93abc3','center'));
+box(1210,200);const t=a.reduce((p,q)=>p+q,0),cols=[60,310,760,880,1020];
+['date','bd','draw','cnt','diff'].forEach((k,i)=>text(tr(k),cols[i],1265,28,'#93abc3',i<2?'left':'right'));
+[last.slice(2),a.join(' '),a.length,t,sg(t-a.length*E)].forEach((s,i)=>text(String(s),cols[i],1340,34,'#e6f0fa',i<2?'left':'right',i==1?340:220));
+shotText=SH[lang][7].replace('{0}',last).replace('{1}',a.length).replace('{2}',t)+'\n#NIKKE';
+return c}
+function closeShot(){$('share').hidden=true;shot=null}
+$('sb').onclick=()=>{const c=draw();if(!c)return;const L=SH[lang],url=c.toDataURL('image/png');
+c.toBlob(b=>{shot=b;
+$('share').innerHTML=`<div class="box" role="dialog" aria-modal="true"><img src="${url}" alt="" style="max-width:100%"><p id="sm"></p><p><button id="sy">${CP[lang]}</button> <button id="sx">${L[1]}</button> ${navigator.canShare&&navigator.canShare({files:[new File([b],'module-log.png',{type:'image/png'})]})?`<button id="sn">${L[2]}</button>`:''} <button id="sc">${L[4]}</button></p></div>`;
+$('share').hidden=false},'image/png')};
+$('share').onclick=e=>{const id=e.target.id,L=SH[lang];
+if(id==='sc'||e.target===$('share'))closeShot();
+if(id==='sn')navigator.share({files:[new File([shot],'module-log.png',{type:'image/png'})],text:shotText}).catch(()=>{});
+if(id==='sy'){let p;try{p=navigator.clipboard.write([new ClipboardItem({'image/png':shot})])}catch(x){p=Promise.reject(x)}
+p.then(()=>$('sm').textContent=L[5],()=>$('sm').textContent=L[6])}
+if(id==='sx')window.open('https://x.com/intent/post?text='+encodeURIComponent(shotText),'_blank','noopener')};
 render();
 </script></body></html>
