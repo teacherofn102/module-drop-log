@@ -29,7 +29,7 @@ svg{width:100%;height:auto;display:block}small{color:var(--sub)}
 button{border:1px solid var(--cy)!important;border-radius:6px!important;background:var(--card)!important;color:var(--ink)!important;font-weight:700!important;cursor:pointer}button:disabled{opacity:.4}[aria-pressed=true]{background:var(--cy)!important;color:var(--card)!important}#days button.cf{background:#d93025!important;border-color:#d93025!important;color:#fff!important}
 #toast{display:inline-block;min-height:1.8em;margin-bottom:4px;font-size:15px;opacity:0;transition:opacity .6s}#toast.on{opacity:1;transition:none}
 </style></head><body><main>
-<div id="lang"><button data-lang="ja" lang="ja">日本語</button><button data-lang="en" lang="en">English</button><button data-lang="ko" lang="ko">한국어</button><button data-lang="zh-Hans" lang="zh-Hans">简体中文</button><button data-lang="zh-Hant" lang="zh-Hant">繁體中文</button></div><button id="hb"></button> <span id="th"><button data-th="light"></button> <button data-th="dark"></button></span><div id="help" hidden></div><h1 data-t="title"></h1>
+<div id="lang"><button data-lang="ja" lang="ja">日本語</button><button data-lang="en" lang="en">English</button><button data-lang="ko" lang="ko">한국어</button><button data-lang="zh-Hans" lang="zh-Hans">简体中文</button><button data-lang="zh-Hant" lang="zh-Hant">繁體中文</button></div><button id="hb"></button> <span id="th"><button data-th="light"></button> <button data-th="dark"></button></span><div id="help" hidden></div><h1 data-t="title" style="margin:20px 0 4px"></h1><p id="sub" style="margin:0 0 12px;font-size:13px;color:var(--sub);white-space:pre-line"></p>
 <button id="sb"></button><p id="xn" style="margin:6px 0;font-size:12px;color:var(--sub)"></p><div id="share" hidden></div><h2 data-t="sum"></h2><section><div><span data-t="from"></span> <span id="from"></span></div>
 <div id="count"></div><div id="diff"></div><div id="luck"></div><table id="stats"></table></section>
 <h2 data-t="chart"></h2><section id="chart"></section>
@@ -76,7 +76,10 @@ $('em').onclick=async()=>{const m='teacher.of.n102@gmail.com';
 try{await navigator.clipboard.writeText(m)}catch(e){const i=document.createElement('textarea');i.value=m;document.body.append(i);i.select();const ok=document.execCommand('copy');i.remove();if(!ok)return}
 const t=$('toast');t.textContent=CD[lang];t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),1500)};
 const EL={ja:'経過日数{0}日',en:'Days elapsed: {0}',ko:'경과 일수 {0}일','zh-Hans':'已过{0}天','zh-Hant':'已過{0}天'};
+const SUB={ja:'あなたのカスタムモジュールのドロップを毎日集計しましょう\n※9段階到達が前提です',en:'Track your Custom Module drops every day.\n* Assumes you reach stage 9.',ko:'매일 커스텀 모듈 드롭을 집계해 보세요\n※9단계 도달이 전제입니다',
+'zh-Hans':'每天统计你的自定义模组掉落吧\n※以达到第9阶段为前提','zh-Hant':'每天統計你的自訂模組掉落吧\n※以達到第9階段為前提'};
 function render(){
+$('sub').textContent=SUB[lang];
 $('ct').textContent=CT[lang];
 $('xn').textContent=XN[lang];
 document.documentElement.dataset.theme=theme;
