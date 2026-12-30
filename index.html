@@ -26,8 +26,9 @@ svg{width:100%;height:auto;display:block}small{color:var(--sub)}
 #th [aria-pressed=true]{border:2px solid var(--cy);font-weight:700}
 #days button.cf{background:#d93025;border-color:#d93025;color:#fff;font-weight:700}
 #days button.dt{font-size:13px;padding:4px 3px}
-button{border:1px solid var(--cy)!important;border-radius:6px!important;background:var(--card)!important;color:var(--ink)!important;font-weight:700!important;cursor:pointer}button:disabled{opacity:.4}[aria-pressed=true]{background:var(--cy)!important;color:var(--card)!important}#days button.cf{background:#d93025!important;border-color:#d93025!important;color:#fff!important}
+button{border:1px solid var(--cy)!important;border-radius:6px!important;background:var(--card)!important;color:var(--ink)!important;cursor:pointer}button:disabled{opacity:.4}[aria-pressed=true]{background:var(--cy)!important;color:var(--card)!important}#days button.cf{background:#d93025!important;border-color:#d93025!important;color:#fff!important}
 #toast{display:inline-block;min-height:1.8em;margin-bottom:4px;font-size:15px;opacity:0;transition:opacity .6s}#toast.on{opacity:1;transition:none}
+:root{--n0:#9aabbc;--n1:#0e2a47;--n2:#f0540a;--n3:#0a9e3f}:root[data-theme=dark]{--n0:#64788f;--n1:#ffffff;--n2:#3ee67a;--n3:#ff66d4}.n0,.n1{font-weight:400}.n2,.n3{font-weight:800}.n0{color:var(--n0)}.n1{color:var(--n1)}.n2{color:var(--n2)}.n3{color:var(--n3)}
 </style></head><body><main>
 <div id="lang"><button data-lang="ja" lang="ja">日本語</button><button data-lang="en" lang="en">English</button><button data-lang="ko" lang="ko">한국어</button><button data-lang="zh-Hans" lang="zh-Hans">简体中文</button><button data-lang="zh-Hant" lang="zh-Hant">繁體中文</button></div><button id="hb"></button> <span id="th"><button data-th="light"></button> <button data-th="dark"></button></span><div id="help" hidden></div><h1 data-t="title" style="margin:20px 0 4px"></h1><p id="sub" style="margin:0 0 12px;font-size:13px;color:var(--sub);white-space:pre-line"></p>
 <button id="sb"></button><p id="xn" style="margin:6px 0;font-size:12px;color:var(--sub)"></p><div id="share" hidden></div><h2 data-t="sum"></h2><section><div><span data-t="from"></span> <span id="from"></span></div>
@@ -113,11 +114,11 @@ $('chart').innerHTML=v.length?`<svg viewBox="0 0 520 215" role="img" aria-label=
 const off=col?'':' disabled';
 $('days').innerHTML='<tr>'+['op','date','bd','draw','cnt','diff'].map(k=>`<th>${tr(k)}</th>`).join('')+'</tr>'+keys.slice().reverse().map(k=>{
 const a=data[k],key=k.replace(/[^0-9-]/g,''),btn=(act,label,i='')=>`<button data-act="${act}" data-k="${key}" data-i="${i}"${off}>${label}</button>`;
-let h=`<tr data-row="${key}"${sel===k?' class="sel"':''}><td>${delKey===k?btn('del',tr('conf')).replace('<button','<button class="cf"'):btn('del',tr('del'))}</td><td><button class="dt" data-act="edit" data-k="${key}"${off}><span class="yr">${key.slice(2,5)}</span>${key.slice(5)}</button></td><td><button class="br" data-act="edit" data-k="${key}" aria-label="${key} ${tr('edit')}"${off}>${a.map(Number).join(' ')}</button></td><td>${a.length}</td><td>${sum(a)}</td><td>${sg(sum(a)-a.length*E)}</td></tr>`;
+let h=`<tr data-row="${key}"${sel===k?' class="sel"':''}><td>${delKey===k?btn('del',tr('conf')).replace('<button','<button class="cf"'):btn('del',tr('del'))}</td><td><button class="dt" data-act="edit" data-k="${key}"${off}><span class="yr">${key.slice(2,5)}</span>${key.slice(5)}</button></td><td><button class="br" data-act="edit" data-k="${key}" aria-label="${key} ${tr('edit')}"${off}>${a.map(v=>`<span class="n${+v}">${+v}</span>`).join(' ')}</button></td><td>${a.length}</td><td>${sum(a)}</td><td style="color:var(${sum(a)<a.length*E?'--am':'--cy'})">${sg(sum(a)-a.length*E)}</td></tr>`;
 return h}).join('');
 const pbtn=(act,label)=>`<button data-act="${act}" data-k="${editKey}">${label}</button>`;
 $('pop').hidden=!editKey;
-$('pop').innerHTML=editKey?`<div class="box" role="dialog" aria-modal="true" aria-label="${RT[lang]}"><h2>${RT[lang]}</h2><label>${tr('date')} <input type="date" id="pd" value="${editKey}"></label><div class="k">${[0,1,2,3].map(v=>`<button data-act="add" data-k="${editKey}" data-i="${v}">${v}</button>`).join('')}</div><p>${tr('summary',draft.length,sum(draft),draft.join(' ')||tr('none'))}</p><p>${pbtn('pop',tr('undo'))}</p><p>${pbtn('ok',tr('save'))} ${pbtn('cancel',tr('cancel'))}</p></div>`:'';
+$('pop').innerHTML=editKey?`<div class="box" role="dialog" aria-modal="true" aria-label="${RT[lang]}"><h2>${RT[lang]}</h2><label>${tr('date')} <input type="date" id="pd" value="${editKey}"></label><div class="k">${[0,1,2,3].map(v=>`<button data-act="add" data-k="${editKey}" data-i="${v}">${v}</button>`).join('')}</div><p>${tr('summary',draft.length,sum(draft),draft.map(v=>`<span class="n${+v}">${+v}</span>`).join(' ')||tr('none'))}</p><p>${pbtn('pop',tr('undo'))}</p><p>${pbtn('ok',tr('save'))} ${pbtn('cancel',tr('cancel'))}</p></div>`:'';
 }
 function save(k,a){data=load();data[k]=a;let ok=true;try{localStorage.setItem(STORE,JSON.stringify(data))}catch(e){ok=false}render();
 st=ok?'saved':'fail';$('status').textContent=tr(st)}
@@ -163,28 +164,30 @@ let shotText='';
 const isPhone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
 const CP={ja:'画像をコピー',en:'Copy image',ko:'이미지 복사','zh-Hans':'复制图片','zh-Hant':'複製圖片'};
 function draw(){
+const P=theme==='light'?{bg:'#eef3f8',card:'#fff',ink:'#0e2a47',sub:'#56708a',line:'#c9d8e6',cy:'#0877d1',am:'#b86e00',n:['#9aabbc','#0e2a47','#f0540a','#0a9e3f']}:{bg:'#0b1624',card:'#132338',ink:'#e6f0fa',sub:'#93abc3',line:'#2a425e',cy:'#4db8ff',am:'#ffb648',n:['#64788f','#ffffff','#3ee67a','#ff66d4']};
 const keys=Object.keys(data).filter(k=>data[k].length).sort();if(!keys.length)return null;
 const last=keys.at(-1),a=data[last],c=document.createElement('canvas');c.width=1080;c.height=1440;const g=c.getContext('2d');
-const text=(s,x,y,size=32,col='#e6f0fa',al='left',max)=>{g.font=`${size}px system-ui,sans-serif`;g.fillStyle=col;g.textAlign=al;g.fillText(s,x,y,max)};
-const box=(y,h)=>{g.fillStyle='#132338';g.fillRect(30,y,1020,h)};
-g.fillStyle='#0b1624';g.fillRect(0,0,1080,1440);
+const text=(s,x,y,size=32,col=P.ink,al='left',max)=>{g.font=`${size}px system-ui,sans-serif`;g.fillStyle=col;g.textAlign=al;g.fillText(s,x,y,max)};
+const box=(y,h)=>{g.fillStyle=P.card;g.fillRect(30,y,1020,h)};
+g.fillStyle=P.bg;g.fillRect(0,0,1080,1440);
 text(tr('title'),40,70,44);g.translate(0,220);box(100,650);
 text(tr('from')+' '+$('from').textContent,60,150,30);
-text(VS[lang][0],60,285,32);const off=g.measureText(VS[lang][0]).width+28;text(tr('unit',sg(Object.values(data).flat().reduce((p,q)=>p+q,0)-Object.values(data).flat().length*E)),60+off,285,76,$('diff').style.color.includes('am')?'#ffb648':'#4db8ff');
-text($('luck').textContent,60,340,30,'#e6f0fa','left',960);
-[...$('stats').rows].forEach((r,i)=>{const y=405+i*56,[l,e,v]=[...r.cells].map(x=>x.textContent);text(l,60,y);text(e,740,y,32,'#e6f0fa','right');text(v,1020,y,32,'#e6f0fa','right');g.fillStyle='#2a425e';g.fillRect(50,y+17,980,2)});
+text(VS[lang][0],60,285,32);const off=g.measureText(VS[lang][0]).width+28;text(tr('unit',sg(Object.values(data).flat().reduce((p,q)=>p+q,0)-Object.values(data).flat().length*E)),60+off,285,76,$('diff').style.color.includes('am')?P.am:P.cy);
+text($('luck').textContent,60,340,30,P.ink,'left',960);
+[...$('stats').rows].forEach((r,i)=>{const y=405+i*56,[l,e,v]=[...r.cells].map(x=>x.textContent);text(l,60,y);text(e,740,y,32,P.ink,'right');text(v,1020,y,32,P.ink,'right');g.fillStyle=P.line;g.fillRect(50,y+17,980,2)});
 box(780,400);text(tr('chart'),60,830,32);
 let s=0;const v=keys.map(k=>s+=data[k].reduce((p,q)=>p+q,0)-data[k].length*E),hi=Math.max(0,...v),lo=Math.min(-1,...v);
 const X=i=>170+i/Math.max(1,v.length-1)*840,Y=n=>870+(hi-n)/(hi-lo)*250;
-g.strokeStyle='#93abc3';g.lineWidth=2;g.setLineDash([10,8]);g.beginPath();g.moveTo(170,Y(0));g.lineTo(1010,Y(0));g.stroke();g.setLineDash([]);
-g.strokeStyle='#4db8ff';g.lineWidth=5;g.beginPath();v.forEach((n,i)=>i?g.lineTo(X(i),Y(n)):g.moveTo(X(i),Y(n)));g.stroke();
-g.fillStyle='#4db8ff';g.beginPath();g.arc(X(v.length-1),Y(v.at(-1)),8,0,7);g.fill();
-text('0',150,Y(0)+8,24,'#93abc3','right');
-if(lo<-1)text(sg(lo),150,Y(lo)+8,24,'#93abc3','right');
-[...new Set([0,1,2,3,4].map(i=>Math.round(i*(v.length-1)/4)))].forEach(i=>text(keys[i].slice(5).replace('-','/'),X(i),1160,24,'#93abc3','center'));
+g.strokeStyle=P.sub;g.lineWidth=2;g.setLineDash([10,8]);g.beginPath();g.moveTo(170,Y(0));g.lineTo(1010,Y(0));g.stroke();g.setLineDash([]);
+g.strokeStyle=P.cy;g.lineWidth=5;g.beginPath();v.forEach((n,i)=>i?g.lineTo(X(i),Y(n)):g.moveTo(X(i),Y(n)));g.stroke();
+g.fillStyle=P.cy;g.beginPath();g.arc(X(v.length-1),Y(v.at(-1)),8,0,7);g.fill();
+text('0',150,Y(0)+8,24,P.sub,'right');
+if(lo<-1)text(sg(lo),150,Y(lo)+8,24,P.sub,'right');
+[...new Set([0,1,2,3,4].map(i=>Math.round(i*(v.length-1)/4)))].forEach(i=>text(keys[i].slice(5).replace('-','/'),X(i),1160,24,P.sub,'center'));
 g.setTransform(1,0,0,1,0,-1110);box(1210,200);const t=a.reduce((p,q)=>p+q,0),cols=[60,310,760,880,1020];
-['date','bd','draw','cnt','diff'].forEach((k,i)=>text(tr(k),cols[i],1265,28,'#93abc3',i<2?'left':'right'));
-[last.slice(2),a.join(' '),a.length,t,sg(t-a.length*E)].forEach((s,i)=>text(String(s),cols[i],1340,34,'#e6f0fa',i<2?'left':'right',i==1?340:220));
+['date','bd','draw','cnt','diff'].forEach((k,i)=>text(tr(k),cols[i],1265,28,P.sub,i<2?'left':'right'));
+const NC=P.n,dx=Math.min(30,340/a.length);a.forEach((n,i)=>text(String(n),cols[1]+i*dx,1340,34,NC[n]));
+[last.slice(2),'',a.length,t,sg(t-a.length*E)].forEach((s,i)=>text(String(s),cols[i],1340,34,i===4?(t<a.length*E?P.am:P.cy):P.ink,i<2?'left':'right',i==1?340:220));
 shotText=SH[lang][7].replace('{0}',last).replace('{1}',a.length).replace('{2}',t)+' '+VS[lang][0]+(lang==='en'?' ':'')+sg(t-a.length*E)+({ja:'（全体{0}）',en:' (overall {0})',ko:' (전체 {0})','zh-Hans':'（累计{0}）','zh-Hant':'（累計{0}）'})[lang].replace('{0}',sg(keys.reduce((x,k)=>x+data[k].reduce((p,q)=>p+q,0)-data[k].length*E,0)))+'\n#NIKKE #moduleDropLog\nhttps://teacherofn102.github.io/module-drop-log/';
 return c}
 function closeShot(){$('share').hidden=true}
