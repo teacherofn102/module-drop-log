@@ -32,7 +32,7 @@ button{border:1px solid var(--cy)!important;border-radius:6px!important;backgrou
 </style></head><body><main>
 <div id="lang"><button data-lang="ja" lang="ja">日本語</button><button data-lang="en" lang="en">English</button><button data-lang="ko" lang="ko">한국어</button><button data-lang="zh-Hans" lang="zh-Hans">简体中文</button><button data-lang="zh-Hant" lang="zh-Hant">繁體中文</button></div><button id="hb"></button> <span id="th"><button data-th="light"></button> <button data-th="dark"></button></span><div id="help" hidden></div><h1 data-t="title" style="margin:20px 0 4px"></h1><p id="sub" style="margin:0 0 12px;font-size:13px;color:var(--sub);white-space:pre-line"></p>
 <button id="sb"></button><p id="xn" style="margin:6px 0;font-size:12px;color:var(--sub)"></p><div id="share" hidden></div><h2 data-t="sum"></h2><section><div><span data-t="from"></span> <span id="from"></span></div>
-<div id="count"></div><div id="diff"></div><div id="luck"></div><table id="stats"></table></section>
+<div id="count"></div><div id="diff"></div><div id="luck"></div><div id="lg" style="font-size:12px;margin:6px 0"></div><table id="stats"></table></section>
 <h2 data-t="chart"></h2><section id="chart"></section>
 <h2 data-t="days"></h2><section><button id="new" data-t="next" disabled></button> <small id="status"></small><div style="overflow-x:auto"><table id="days"></table></div><button id="old" data-t="prev" disabled></button></section>
 <h2 data-t="io"></h2><section><button data-copy="csv"></button><p id="cm" role="status"></p><p><textarea id="pt" rows="5"></textarea></p><button id="pb"></button><div id="imp"></div></section><p style="text-align:center;font-size:13px;margin-top:24px"><span id="toast" role="status"></span><br><span id="ct"></span>: <button id="em">teacher.of.n102@gmail.com</button></p><p id="ac" style="text-align:center;color:var(--sub);font-size:13px" hidden></p></main><div id="pop" hidden></div><script>
@@ -79,7 +79,11 @@ const t=$('toast');t.textContent=CD[lang];t.classList.add('on');clearTimeout(toa
 const EL={ja:'経過日数{0}日',en:'Days elapsed: {0}',ko:'경과 일수 {0}일','zh-Hans':'已过{0}天','zh-Hant':'已過{0}天'};
 const SUB={ja:'あなたのカスタムモジュールのドロップを毎日集計しましょう\n※9段階到達が前提です',en:'Track your Custom Module drops every day.\n* Assumes you reach stage 9.',ko:'매일 커스텀 모듈 드롭을 집계해 보세요\n※9단계 도달이 전제입니다',
 'zh-Hans':'每天统计你的自定义模组掉落吧\n※以达到第9阶段为前提','zh-Hant':'每天統計你的自訂模組掉落吧\n※以達到第9階段為前提'};
+const SD=Math.sqrt(.69*(.700963+4*.289037+.09)-E*E);
+const zone=(d,n)=>n&&d>SD*Math.sqrt(n)?'cy':n&&d<-SD*Math.sqrt(n)?'am':'ink';
+const LG={ja:['上振れ：標準偏差＋1倍超','想定内：標準偏差±1倍以内','下振れ：標準偏差−1倍未満'],en:['High: more than +1 standard deviation','Normal: within ±1 standard deviation','Low: less than −1 standard deviation'],ko:['상회: 표준편차 +1배 초과','예상 범위: 표준편차 ±1배 이내','하회: 표준편차 −1배 미만'],'zh-Hans':['偏高：超过+1倍标准差','正常：±1倍标准差以内','偏低：低于−1倍标准差'],'zh-Hant':['偏高：超過+1倍標準差','正常：±1倍標準差以內','偏低：低於−1倍標準差']};
 function render(){
+$('lg').innerHTML=['cy','ink','am'].map((c,i)=>`<div style="color:var(--${c})">■ ${LG[lang][i]}</div>`).join('');
 $('sub').textContent=SUB[lang];
 $('ct').textContent=CT[lang];
 $('xn').textContent=XN[lang];
@@ -100,7 +104,7 @@ const keys=Object.keys(data).filter(k=>data[k].length).sort();
 $('from').textContent=(keys[0]||'-').replace(/[^0-9-]/g,'');
 if(keys[0]){const n=new Date(),days=Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.parse(keys[0]))/864e5)+1;if(days>0)$('from').textContent+='　'+EL[lang].replace('{0}',days)}
 const all=keys.flatMap(k=>data[k]),n=all.length,t=sum(all),box=all.filter(x=>x).length,c=v=>all.filter(x=>x==v).length,pc=(a,b)=>b?(a/b*100).toFixed(1)+'%':'-';
-$('diff').innerHTML=`<span style="font-size:15px;font-weight:400;color:var(--ink)">${VS[lang][0]}</span>　${tr('unit',sg(t-n*E))}`;$('diff').style.color=t<n*E?'var(--am)':'var(--cy)';
+$('diff').innerHTML=`<span style="font-size:15px;font-weight:400;color:var(--ink)">${VS[lang][0]}</span>　${tr('unit',sg(t-n*E))}`;$('diff').style.color=`var(--${zone(t-n*E,n)})`;
 $('count').textContent='';
 let dist=[1];const P=[.31,.69*.700963,.69*.289037,.69*.01];
 for(let i=0;i<n;i++){const q=new Array(dist.length+3).fill(0);dist.forEach((a,j)=>P.forEach((b,m)=>q[j+m]+=a*b));dist=q}
@@ -114,7 +118,7 @@ $('chart').innerHTML=v.length?`<svg viewBox="0 0 520 215" role="img" aria-label=
 const off=col?'':' disabled';
 $('days').innerHTML='<tr>'+['op','date','bd','draw','cnt','diff'].map(k=>`<th>${tr(k)}</th>`).join('')+'</tr>'+keys.slice().reverse().map(k=>{
 const a=data[k],key=k.replace(/[^0-9-]/g,''),btn=(act,label,i='')=>`<button data-act="${act}" data-k="${key}" data-i="${i}"${off}>${label}</button>`;
-let h=`<tr data-row="${key}"${sel===k?' class="sel"':''}><td>${delKey===k?btn('del',tr('conf')).replace('<button','<button class="cf"'):btn('del',tr('del'))}</td><td><button class="dt" data-act="edit" data-k="${key}"${off}><span class="yr">${key.slice(2,5)}</span>${key.slice(5)}</button></td><td><button class="br" data-act="edit" data-k="${key}" aria-label="${key} ${tr('edit')}"${off}>${a.map(v=>`<span class="n${+v}">${+v}</span>`).join(' ')}</button></td><td>${a.length}</td><td>${sum(a)}</td><td style="color:var(${sum(a)<a.length*E?'--am':'--cy'})">${sg(sum(a)-a.length*E)}</td></tr>`;
+let h=`<tr data-row="${key}"${sel===k?' class="sel"':''}><td>${delKey===k?btn('del',tr('conf')).replace('<button','<button class="cf"'):btn('del',tr('del'))}</td><td><button class="dt" data-act="edit" data-k="${key}"${off}><span class="yr">${key.slice(2,5)}</span>${key.slice(5)}</button></td><td><button class="br" data-act="edit" data-k="${key}" aria-label="${key} ${tr('edit')}"${off}>${a.map(v=>`<span class="n${+v}">${+v}</span>`).join(' ')}</button></td><td>${a.length}</td><td>${sum(a)}</td><td style="color:var(--${zone(sum(a)-a.length*E,a.length)})">${sg(sum(a)-a.length*E)}</td></tr>`;
 return h}).join('');
 const pbtn=(act,label)=>`<button data-act="${act}" data-k="${editKey}">${label}</button>`;
 $('pop').hidden=!editKey;
@@ -172,7 +176,7 @@ const box=(y,h)=>{g.fillStyle=P.card;g.fillRect(30,y,1020,h)};
 g.fillStyle=P.bg;g.fillRect(0,0,1080,1440);
 text(tr('title'),40,70,44);g.translate(0,220);box(100,650);
 text(tr('from')+' '+$('from').textContent,60,150,30);
-text(VS[lang][0],60,285,32);const off=g.measureText(VS[lang][0]).width+28;text(tr('unit',sg(Object.values(data).flat().reduce((p,q)=>p+q,0)-Object.values(data).flat().length*E)),60+off,285,76,$('diff').style.color.includes('am')?P.am:P.cy);
+text(VS[lang][0],60,285,32);const off=g.measureText(VS[lang][0]).width+28;text(tr('unit',sg(Object.values(data).flat().reduce((p,q)=>p+q,0)-Object.values(data).flat().length*E)),60+off,285,76,P[$('diff').style.color.slice(6,-1)]);
 text($('luck').textContent,60,340,30,P.ink,'left',960);
 [...$('stats').rows].forEach((r,i)=>{const y=405+i*56,[l,e,v]=[...r.cells].map(x=>x.textContent);text(l,60,y);text(e,740,y,32,P.ink,'right');text(v,1020,y,32,P.ink,'right');g.fillStyle=P.line;g.fillRect(50,y+17,980,2)});
 box(780,400);text(tr('chart'),60,830,32);
@@ -187,7 +191,7 @@ if(lo<-1)text(sg(lo),150,Y(lo)+8,24,P.sub,'right');
 g.setTransform(1,0,0,1,0,-1110);box(1210,200);const t=a.reduce((p,q)=>p+q,0),cols=[60,310,760,880,1020];
 ['date','bd','draw','cnt','diff'].forEach((k,i)=>text(tr(k),cols[i],1265,28,P.sub,i<2?'left':'right'));
 const NC=P.n,dx=Math.min(30,340/a.length);a.forEach((n,i)=>text(String(n),cols[1]+i*dx,1340,34,NC[n]));
-[last.slice(2),'',a.length,t,sg(t-a.length*E)].forEach((s,i)=>text(String(s),cols[i],1340,34,i===4?(t<a.length*E?P.am:P.cy):P.ink,i<2?'left':'right',i==1?340:220));
+[last.slice(2),'',a.length,t,sg(t-a.length*E)].forEach((s,i)=>text(String(s),cols[i],1340,34,i===4?P[zone(t-a.length*E,a.length)]:P.ink,i<2?'left':'right',i==1?340:220));
 shotText=SH[lang][7].replace('{0}',last).replace('{1}',a.length).replace('{2}',t)+' '+VS[lang][0]+(lang==='en'?' ':'')+sg(t-a.length*E)+({ja:'（全体{0}）',en:' (overall {0})',ko:' (전체 {0})','zh-Hans':'（累计{0}）','zh-Hant':'（累計{0}）'})[lang].replace('{0}',sg(keys.reduce((x,k)=>x+data[k].reduce((p,q)=>p+q,0)-data[k].length*E,0)))+'\n#NIKKE #moduleDropLog\nhttps://teacherofn102.github.io/module-drop-log/';
 return c}
 function closeShot(){$('share').hidden=true}
