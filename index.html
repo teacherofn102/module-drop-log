@@ -29,6 +29,7 @@ svg{width:100%;height:auto;display:block}small{color:var(--sub)}
 button{border:1px solid var(--cy)!important;border-radius:6px!important;background:var(--card)!important;color:var(--ink)!important;cursor:pointer}button:disabled{opacity:.4}[aria-pressed=true]{background:var(--cy)!important;color:var(--card)!important}#days button.cf{background:#d93025!important;border-color:#d93025!important;color:#fff!important}
 #toast{display:inline-block;min-height:1.8em;margin-bottom:4px;font-size:15px;opacity:0;transition:opacity .6s}#toast.on{opacity:1;transition:none}
 :root{--n0:#9aabbc;--n1:#0e2a47;--n2:#f0540a;--n3:#0a9e3f}:root[data-theme=dark]{--n0:#64788f;--n1:#ffffff;--n2:#3ee67a;--n3:#ff66d4}.n0,.n1{font-weight:400}.n2,.n3{font-weight:800}.n0{color:var(--n0)}.n1{color:var(--n1)}.n2{color:var(--n2)}.n3{color:var(--n3)}
+:root{--up:#0a9e3f;--mid:#8b9096}:root[data-theme=dark]{--up:#4db8ff;--mid:#e6f0fa}
 </style></head><body><main>
 <div id="lang"><button data-lang="ja" lang="ja">日本語</button><button data-lang="en" lang="en">English</button><button data-lang="ko" lang="ko">한국어</button><button data-lang="zh-Hans" lang="zh-Hans">简体中文</button><button data-lang="zh-Hant" lang="zh-Hant">繁體中文</button></div><button id="hb"></button> <span id="th"><button data-th="light"></button> <button data-th="dark"></button></span><div id="help" hidden></div><h1 data-t="title" style="margin:20px 0 4px"></h1><p id="sub" style="margin:0 0 12px;font-size:13px;color:var(--sub);white-space:pre-line"></p>
 <button id="sb"></button><p id="xn" style="margin:6px 0;font-size:12px;color:var(--sub)"></p><div id="share" hidden></div><h2 data-t="sum"></h2><section><div><span data-t="from"></span> <span id="from"></span></div>
@@ -80,10 +81,10 @@ const EL={ja:'経過日数{0}日',en:'Days elapsed: {0}',ko:'경과 일수 {0}�
 const SUB={ja:'あなたのカスタムモジュールのドロップを毎日集計しましょう\n※9段階到達が前提です',en:'Track your Custom Module drops every day.\n* Assumes you reach stage 9.',ko:'매일 커스텀 모듈 드롭을 집계해 보세요\n※9단계 도달이 전제입니다',
 'zh-Hans':'每天统计你的自定义模组掉落吧\n※以达到第9阶段为前提','zh-Hant':'每天統計你的自訂模組掉落吧\n※以達到第9階段為前提'};
 const SD=Math.sqrt(.69*(.700963+4*.289037+.09)-E*E);
-const zone=(d,n)=>n&&d>SD*Math.sqrt(n)?'cy':n&&d<-SD*Math.sqrt(n)?'am':'ink';
+const zone=(d,n)=>n&&d>SD*Math.sqrt(n)?'up':n&&d<-SD*Math.sqrt(n)?'am':'mid';
 const LG={ja:['上振れ：標準偏差＋1倍超','想定内：標準偏差±1倍以内','下振れ：標準偏差−1倍未満'],en:['High: more than +1 standard deviation','Normal: within ±1 standard deviation','Low: less than −1 standard deviation'],ko:['상회: 표준편차 +1배 초과','예상 범위: 표준편차 ±1배 이내','하회: 표준편차 −1배 미만'],'zh-Hans':['偏高：超过+1倍标准差','正常：±1倍标准差以内','偏低：低于−1倍标准差'],'zh-Hant':['偏高：超過+1倍標準差','正常：±1倍標準差以內','偏低：低於−1倍標準差']};
 function render(){
-$('lg').innerHTML=['cy','ink','am'].map((c,i)=>`<div style="color:var(--${c})">■ ${LG[lang][i]}</div>`).join('');
+$('lg').innerHTML=['up','mid','am'].map((c,i)=>`<div style="color:var(--${c})">■ ${LG[lang][i]}</div>`).join('');
 $('sub').textContent=SUB[lang];
 $('ct').textContent=CT[lang];
 $('xn').textContent=XN[lang];
@@ -168,7 +169,7 @@ let shotText='';
 const isPhone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
 const CP={ja:'画像をコピー',en:'Copy image',ko:'이미지 복사','zh-Hans':'复制图片','zh-Hant':'複製圖片'};
 function draw(){
-const P=theme==='light'?{bg:'#eef3f8',card:'#fff',ink:'#0e2a47',sub:'#56708a',line:'#c9d8e6',cy:'#0877d1',am:'#b86e00',n:['#9aabbc','#0e2a47','#f0540a','#0a9e3f']}:{bg:'#0b1624',card:'#132338',ink:'#e6f0fa',sub:'#93abc3',line:'#2a425e',cy:'#4db8ff',am:'#ffb648',n:['#64788f','#ffffff','#3ee67a','#ff66d4']};
+const P=theme==='light'?{mid:'#8b9096',up:'#0a9e3f',bg:'#eef3f8',card:'#fff',ink:'#0e2a47',sub:'#56708a',line:'#c9d8e6',cy:'#0877d1',am:'#b86e00',n:['#9aabbc','#0e2a47','#f0540a','#0a9e3f']}:{mid:'#e6f0fa',up:'#4db8ff',bg:'#0b1624',card:'#132338',ink:'#e6f0fa',sub:'#93abc3',line:'#2a425e',cy:'#4db8ff',am:'#ffb648',n:['#64788f','#ffffff','#3ee67a','#ff66d4']};
 const keys=Object.keys(data).filter(k=>data[k].length).sort();if(!keys.length)return null;
 const last=keys.at(-1),a=data[last],c=document.createElement('canvas');c.width=1080;c.height=1440;const g=c.getContext('2d');
 const text=(s,x,y,size=32,col=P.ink,al='left',max)=>{g.font=`${size}px system-ui,sans-serif`;g.fillStyle=col;g.textAlign=al;g.fillText(s,x,y,max)};
