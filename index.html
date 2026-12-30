@@ -165,7 +165,7 @@ const last=keys.at(-1),a=data[last],c=document.createElement('canvas');c.width=1
 const text=(s,x,y,size=32,col='#e6f0fa',al='left',max)=>{g.font=`${size}px system-ui,sans-serif`;g.fillStyle=col;g.textAlign=al;g.fillText(s,x,y,max)};
 const box=(y,h)=>{g.fillStyle='#132338';g.fillRect(30,y,1020,h)};
 g.fillStyle='#0b1624';g.fillRect(0,0,1080,1440);
-text(tr('title'),40,70,44);box(100,650);
+text(tr('title'),40,70,44);g.translate(0,220);box(100,650);
 text(tr('from')+' '+$('from').textContent,60,150,30);
 text(VS[lang][0],60,285,32);const off=g.measureText(VS[lang][0]).width+28;text(tr('unit',sg(Object.values(data).flat().reduce((p,q)=>p+q,0)-Object.values(data).flat().length*E)),60+off,285,76,$('diff').style.color.includes('am')?'#ffb648':'#4db8ff');
 text($('luck').textContent,60,340,30,'#e6f0fa','left',960);
@@ -179,7 +179,7 @@ g.fillStyle='#4db8ff';g.beginPath();g.arc(X(v.length-1),Y(v.at(-1)),8,0,7);g.fil
 text('0',150,Y(0)+8,24,'#93abc3','right');
 if(lo<-1)text(sg(lo),150,Y(lo)+8,24,'#93abc3','right');
 [...new Set([0,1,2,3,4].map(i=>Math.round(i*(v.length-1)/4)))].forEach(i=>text(keys[i].slice(5).replace('-','/'),X(i),1160,24,'#93abc3','center'));
-box(1210,200);const t=a.reduce((p,q)=>p+q,0),cols=[60,310,760,880,1020];
+g.setTransform(1,0,0,1,0,-1110);box(1210,200);const t=a.reduce((p,q)=>p+q,0),cols=[60,310,760,880,1020];
 ['date','bd','draw','cnt','diff'].forEach((k,i)=>text(tr(k),cols[i],1265,28,'#93abc3',i<2?'left':'right'));
 [last.slice(2),a.join(' '),a.length,t,sg(t-a.length*E)].forEach((s,i)=>text(String(s),cols[i],1340,34,'#e6f0fa',i<2?'left':'right',i==1?340:220));
 shotText=SH[lang][7].replace('{0}',last).replace('{1}',a.length).replace('{2}',t)+' '+VS[lang][0]+(lang==='en'?' ':'')+sg(t-a.length*E)+({ja:'（全体{0}）',en:' (overall {0})',ko:' (전체 {0})','zh-Hans':'（累计{0}）','zh-Hant':'（累計{0}）'})[lang].replace('{0}',sg(keys.reduce((x,k)=>x+data[k].reduce((p,q)=>p+q,0)-data[k].length*E,0)))+'\n#NIKKE #moduleDropLog\nhttps://teacherofn102.github.io/module-drop-log/';
