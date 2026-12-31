@@ -36,9 +36,15 @@ button{border:1px solid var(--cy)!important;border-radius:6px!important;backgrou
 #toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:#000b;color:#fff;padding:14px 20px;border-radius:10px;width:max-content;max-width:85vw;text-align:center;pointer-events:none;opacity:0;transition:opacity .6s}#toast.on{opacity:1;transition:none}
 .box.pbox{display:flex;flex-direction:column;max-height:100%;overflow:auto;padding:12px}#share{padding:8px}.pbox img{flex:0 1 auto;min-height:120px;width:100%;max-height:55vh;object-fit:contain}.pbox>*:not(img){flex:none}.pbox p{margin:6px 0 0}#tx{margin-top:8px}
 button{height:44px!important;padding-top:0!important;padding-bottom:0!important}
-#lang button,#th button,#hb,#em,#days button,#days button.br,#days button.dt{height:32px!important}
+#lang button,#th button,#hb{height:32px!important}
+#em,#days button,#days button.br,#days button.dt{height:28px!important}
+#new,#old{height:44px!important}
 .k button{height:72px!important}
 #pop,#help,#share,.box{overscroll-behavior:contain}
+#pop,#help,#share{padding:16px}
+.box,.box.pbox{padding:16px;width:100%;max-width:360px;max-height:100%;overflow:auto}
+.box>*{margin:12px 0 0}.box>:first-child,.pbox>img{margin-top:0}.box .k{margin:12px 0 0}.box label{margin:12px 0 0}.box h2+label{margin-top:12px}.box #tx{margin-top:12px}.box ul{padding-left:20px}
+.box.pbox>p,.box.pbox>#tx{margin:12px 0 0}.box.pbox>img{margin:0 auto}.box p button{margin:0}.box p.row{gap:8px}.box p:not(.row){display:flex;flex-wrap:wrap;gap:8px}
 </style></head><body><main>
 <div id="lang"><button data-lang="ja" lang="ja">日本語</button><button data-lang="en" lang="en">English</button><button data-lang="ko" lang="ko">한국어</button><button data-lang="zh-Hans" lang="zh-Hans">简体中文</button><button data-lang="zh-Hant" lang="zh-Hant">繁體中文</button></div><button id="hb"></button> <span id="th"><button data-th="light"></button> <button data-th="dark"></button></span><div id="help" hidden></div><h1 data-t="title" style="margin:20px 0 4px"></h1><p id="sub" style="margin:0 0 12px;font-size:13px;color:var(--sub);white-space:pre-line"></p>
 <button id="sb"></button><p id="xn" style="margin:6px 0;font-size:12px;color:var(--sub)"></p><div id="share" hidden></div><h2 data-t="sum"></h2><section><div><span data-t="from"></span> <span id="from"></span></div>
