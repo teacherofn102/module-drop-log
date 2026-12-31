@@ -38,6 +38,7 @@ button{border:1px solid var(--cy)!important;border-radius:6px!important;backgrou
 button{height:44px!important;padding-top:0!important;padding-bottom:0!important}
 #lang button,#th button,#hb,#em,#days button,#days button.br,#days button.dt{height:32px!important}
 .k button{height:72px!important}
+#pop,#help,#share,.box{overscroll-behavior:contain}
 </style></head><body><main>
 <div id="lang"><button data-lang="ja" lang="ja">日本語</button><button data-lang="en" lang="en">English</button><button data-lang="ko" lang="ko">한국어</button><button data-lang="zh-Hans" lang="zh-Hans">简体中文</button><button data-lang="zh-Hant" lang="zh-Hant">繁體中文</button></div><button id="hb"></button> <span id="th"><button data-th="light"></button> <button data-th="dark"></button></span><div id="help" hidden></div><h1 data-t="title" style="margin:20px 0 4px"></h1><p id="sub" style="margin:0 0 12px;font-size:13px;color:var(--sub);white-space:pre-line"></p>
 <button id="sb"></button><p id="xn" style="margin:6px 0;font-size:12px;color:var(--sub)"></p><div id="share" hidden></div><h2 data-t="sum"></h2><section><div><span data-t="from"></span> <span id="from"></span></div>
@@ -220,6 +221,12 @@ if(id==='sy'){try{await navigator.clipboard.write([new ClipboardItem({'image/png
 if(id==='st'){try{await navigator.clipboard.writeText(tx.value);toast(U[3])}catch(x){toast(CF[lang][2])}}
 if(id==='sx')window.open('https://x.com/intent/post?text='+encodeURIComponent(tx.value),'_blank','noopener');
 if(id==='bl')window.open('https://www.blablalink.com/post/compose?plate_type=recommend','_blank','noopener')}};
+let lockY=null;
+const pops=['pop','help','share'].map($);
+new MutationObserver(()=>{const open=pops.some(e=>!e.hidden),s=document.body.style;
+if(open&&lockY===null){lockY=scrollY;Object.assign(s,{position:'fixed',top:-lockY+'px',left:'0',right:'0'})}
+else if(!open&&lockY!==null){const y=lockY;lockY=null;Object.assign(s,{position:'',top:'',left:'',right:''});scrollTo(0,y)}
+}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
 render();
 </script><script data-goatcounter="https://teacherofn102.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>
