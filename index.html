@@ -46,6 +46,8 @@ button{height:44px!important;padding-top:0!important;padding-bottom:0!important}
 .box>*{margin:12px 0 0}.box>:first-child,.pbox>img{margin-top:0}.box .k{margin:12px 0 0}.box label{margin:12px 0 0}.box h2+label{margin-top:12px}.box #tx{margin-top:12px}.box ul{padding-left:20px}
 .box.pbox>p,.box.pbox>#tx{margin:12px 0 0}.box.pbox>img{margin:0 auto}.box p button{margin:0}.box p.row{gap:8px}.box p:not(.row){display:flex;flex-wrap:wrap;gap:8px}
 html{overflow-y:scroll}
+#lg{display:flex;justify-content:space-between;white-space:nowrap}
+#em{font-weight:400!important}
 </style></head><body><main>
 <div id="lang"><button data-lang="ja" lang="ja">日本語</button><button data-lang="en" lang="en">English</button><button data-lang="ko" lang="ko">한국어</button><button data-lang="zh-Hans" lang="zh-Hans">简体中文</button><button data-lang="zh-Hant" lang="zh-Hant">繁體中文</button></div><button id="hb"></button> <span id="th"><button data-th="light"></button> <button data-th="dark"></button></span><div id="help" hidden></div><h1 data-t="title" style="margin:20px 0 4px"></h1><p id="sub" style="margin:0 0 12px;font-size:13px;color:var(--sub);white-space:pre-line"></p>
 <button id="sb"></button><p id="xn" style="margin:6px 0;font-size:12px;color:var(--sub)"></p><div id="share" hidden></div><h2 data-t="sum"></h2><section><div><span data-t="from"></span> <span id="from"></span></div>
@@ -100,8 +102,10 @@ const zone=(d,n)=>n&&d>SD*Math.sqrt(n)?'up':n&&d<-SD*Math.sqrt(n)?'am':'mid';
 const LG={ja:['上振れ：標準偏差＋1倍超','想定内：標準偏差±1倍以内','下振れ：標準偏差−1倍未満'],en:['High: more than +1 standard deviation','Normal: within ±1 standard deviation','Low: less than −1 standard deviation'],ko:['상회: 표준편차 +1배 초과','예상 범위: 표준편차 ±1배 이내','하회: 표준편차 −1배 미만'],'zh-Hans':['偏高：超过+1倍标准差','正常：±1倍标准差以内','偏低：低于−1倍标准差'],'zh-Hant':['偏高：超過+1倍標準差','正常：±1倍標準差以內','偏低：低於−1倍標準差']};
 let toastTimer;
 function toast(s,ms=1800){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),ms)}
+function fitLg(){const L=$('lg');L.style.fontSize='12px';const w=[...L.children].reduce((a,c)=>a+c.offsetWidth,0),m=L.clientWidth-8;if(m>0&&w>m)L.style.fontSize=12*m/w+'px'}
+addEventListener('resize',()=>fitLg());
 function render(){
-$('lg').innerHTML=['up','mid','am'].map((c,i)=>`<div style="color:var(--${c})">■ ${LG[lang][i]}</div>`).join('');
+$('lg').innerHTML=['up','mid','am'].map((c,i)=>`<div style="color:var(--${c})">■ ${LG[lang][i]}</div>`).join('');fitLg();
 $('sub').textContent=SUB[lang];
 $('ct').textContent=CT[lang];
 $('xn').textContent=XN[lang];
@@ -187,18 +191,18 @@ const CP={ja:'画像コピー',en:'Copy image',ko:'이미지 복사','zh-Hans':'
 function draw(){
 const P=theme==='light'?{bg:'#eef3f8',card:'#fff',ink:'#0e2a47',sub:'#56708a',line:'#c9d8e6',cy:'#0091c2',up:'#0091c2',mid:'#000000',am:'#e0338a',n:['#8b9096','#000000','#0091c2','#e0338a']}:{bg:'#0b1624',card:'#132338',ink:'#e6f0fa',sub:'#93abc3',line:'#2a425e',cy:'#4fd0ff',up:'#4fd0ff',mid:'#ffffff',am:'#ff77c8',n:['#7f8b99','#ffffff','#4fd0ff','#ff77c8']};
 const keys=Object.keys(data).filter(k=>data[k].length).sort();if(!keys.length)return null;
-const last=keys.at(-1),a=data[last],c=document.createElement('canvas');c.width=1080;c.height=1440;const g=c.getContext('2d');
+const last=keys.at(-1),a=data[last],c=document.createElement('canvas');c.width=1080;c.height=1408;const g=c.getContext('2d');
 const text=(s,x,y,size=32,col=P.ink,al='left',max,w=400)=>{g.font=`${w} ${size}px system-ui,sans-serif`;g.fillStyle=col;g.textAlign=al;g.fillText(s,x,y,max)};
 const frame=(x,y,w,h,rad,col,fill)=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,rad):g.rect(x,y,w,h);if(fill){g.fillStyle=fill;g.fill()}g.strokeStyle=col;g.lineWidth=3;g.stroke()};
 const box=(y,h)=>frame(30,y,1020,h,24,P.line,P.card);
-g.fillStyle=P.bg;g.fillRect(0,0,1080,1440);
-text(tr('title'),40,70,56,P.ink,'left',1000,700);g.translate(0,220);box(100,650);
+g.fillStyle=P.bg;g.fillRect(0,0,1080,1408);
+text(tr('title'),40,70,56,P.ink,'left',1000,700);g.translate(0,220);box(100,618);
 text(tr('from')+' '+$('from').textContent,60,150,30);
-text(VS[lang][0],60,285,32);const off=g.measureText(VS[lang][0]).width+28;text(tr('unit',sg(Object.values(data).flat().reduce((p,q)=>p+q,0)-Object.values(data).flat().length*E)),60+off,285,76,P[$('diff').style.color.slice(6,-1)],'left',1000-off,700);
-text($('luck').textContent,60,340,30,P.ink,'left',960);
-['up','mid','am'].forEach((c,i)=>text('■ '+LG[lang][i],60+i*325,385,24,P[c],'left',310));
-[...$('stats').rows].forEach((r,i)=>{const y=442+i*53,[l,e,v]=[...r.cells].map(x=>x.textContent);const w=i?400:700;text(l,60,y,32,P.ink,'left',420,w);text(e,740,y,32,P.ink,'right',260,w);text(v,1020,y,32,P.ink,'right',260,w);g.fillStyle=P.line;g.fillRect(50,y+17,980,2)});
-box(780,400);text(tr('chart'),60,835,40,P.ink,'left',960,700);
+text(VS[lang][0],60,248,32);const off=g.measureText(VS[lang][0]).width+28;text(tr('unit',sg(Object.values(data).flat().reduce((p,q)=>p+q,0)-Object.values(data).flat().length*E)),60+off,248,76,P[$('diff').style.color.slice(6,-1)],'left',1000-off,700);
+text($('luck').textContent,60,310,30,P.ink,'left',960);
+['up','mid','am'].forEach((c,i)=>text('■ '+LG[lang][i],60+i*325,358,24,P[c],'left',310));
+[...$('stats').rows].forEach((r,i)=>{const y=410+i*53,[l,e,v]=[...r.cells].map(x=>x.textContent);const w=i?400:700;text(l,60,y,32,P.ink,'left',420,w);text(e,740,y,32,P.ink,'right',260,w);text(v,1020,y,32,P.ink,'right',260,w);g.fillStyle=P.line;g.fillRect(50,y+17,980,2)});
+g.translate(0,-32);box(780,400);text(tr('chart'),60,835,40,P.ink,'left',960,700);
 let s=0;const v=keys.map(k=>s+=data[k].reduce((p,q)=>p+q,0)-data[k].length*E),hi=Math.max(0,...v),lo=Math.min(-1,...v);
 const X=i=>170+i/Math.max(1,v.length-1)*840,Y=n=>870+(hi-n)/(hi-lo)*250;
 g.strokeStyle=P.sub;g.lineWidth=2;g.setLineDash([10,8]);g.beginPath();g.moveTo(170,Y(0));g.lineTo(1010,Y(0));g.stroke();g.setLineDash([]);
@@ -211,12 +215,11 @@ g.setTransform(1,0,0,1,0,0);box(100,200);const t=a.reduce((p,q)=>p+q,0),cols=[15
 ['date','bd','draw','cnt','diff'].forEach((k,i)=>text(tr(k),cols[i],158,32,P.ink,'center',i<2?220:105,700));
 g.strokeStyle=P.line;g.lineWidth=2;g.beginPath();g.moveTo(50,182);g.lineTo(1030,182);g.stroke();
 const dx=Math.min(32,390/a.length),fs=Math.min(34,dx*1.6),bw=a.length*dx+28;
-frame(cols[0]-100,208,200,62,16,P.cy);frame(cols[1]-bw/2,208,bw,62,16,P.cy);
 g.font='400 18px system-ui,sans-serif';const yr=last.slice(2,5),md=last.slice(5),yw=g.measureText(yr).width;g.font='400 36px system-ui,sans-serif';const x0=cols[0]-(yw+g.measureText(md).width)/2;
 text(yr,x0,251,18);text(md,x0+yw,251,36);
 a.forEach((n,i)=>text(String(n),cols[1]-bw/2+14+dx*(i+.5),251,fs,P.n[n],'center',dx,n>1?800:400));
 [a.length,t,sg(t-a.length*E)].forEach((v,i)=>text(String(v),cols[i+2],251,36,i===2?P[zone(t-a.length*E,a.length)]:P.ink,'center',110));
-shotText=SH[lang][7].replace('{0}',last).replace('{1}',a.length).replace('{2}',t)+' '+VS[lang][0]+(lang==='en'?' ':'')+sg(t-a.length*E)+({ja:'（全体{0}）',en:' (overall {0})',ko:' (전체 {0})','zh-Hans':'（累计{0}）','zh-Hant':'（累計{0}）'})[lang].replace('{0}',sg(keys.reduce((x,k)=>x+data[k].reduce((p,q)=>p+q,0)-data[k].length*E,0)))+'\n#NIKKE #moduleDropLog\nhttps://teacherofn102.github.io/module-drop-log/';
+shotText=SH[lang][7].replace('{0}',last).replace('{1}',a.length).replace('{2}',t)+' '+VS[lang][0]+(lang==='en'?' ':'')+sg(t-a.length*E)+({ja:'（全体{0}）',en:' (overall {0})',ko:' (전체 {0})','zh-Hans':'（累计{0}）','zh-Hant':'（累計{0}）'})[lang].replace('{0}',sg(keys.reduce((x,k)=>x+data[k].reduce((p,q)=>p+q,0)-data[k].length*E,0))+((m=>m?' '+m[1]:'')($('luck').textContent.match(/[（(]([^（()）]*)[)）][^（(]*$/))))+'\n#NIKKE #moduleDropLog\nhttps://teacherofn102.github.io/module-drop-log/';
 return c}
 function closeShot(){$('share').hidden=true}
 const PU={ja:['投稿','本文コピー','Blablalinkに投稿','本文をコピーしました'],en:['Post','Copy text','Post to Blablalink','Text copied'],ko:['게시','본문 복사','Blablalink에 게시','본문을 복사했습니다'],'zh-Hans':['发布','复制正文','发布到Blablalink','正文已复制'],'zh-Hant':['發佈','複製內文','發佈到Blablalink','內文已複製']};
