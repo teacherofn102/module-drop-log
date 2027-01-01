@@ -66,7 +66,7 @@ let data=load(),col=true,editKey='',draft=[],delKey='',sel='';
 const d=new Date(),pad=n=>String(n).padStart(2,'0');
 const today=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 let adding=false;
-const sum=a=>a.reduce((x,y)=>x+y,0),sg=x=>{const t=x.toFixed(1);return Number(t)===0?'0.0':(x>0?'+':'')+t};
+const sum=a=>a.reduce((x,y)=>x+y,0),sg=x=>{const t=x.toFixed(1);return Number(t)===0?'±0.0':(x>0?'+':'')+t};
 const SH={
 ja:['Xに投稿','Xを開く','共有メニュー','画像を保存','閉じる','画像をコピーしました。投稿画面に貼り付け（Ctrl+V／長押し）してください。','画像をコピーできませんでした。上の画像を右クリック（スマホは長押し）してコピーしてください。','{0}の収穫：抽選{1}回でモジュール{2}個'],
 en:['Post to X','Open X','Share menu','Save image','Close','Image copied. Paste it into your post (Ctrl+V / long press).','Could not copy. Right-click or long-press the image above to copy it.','Haul for {0}: {2} modules from {1} draws'],
