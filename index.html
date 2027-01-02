@@ -77,7 +77,7 @@ const PT={ja:['CSVをここに貼り付け','読み込む'],en:['Paste CSV here'
 const PH={ja:['日付','個数','例'],en:['Date','Count','Example'],ko:['날짜','개수','예시'],'zh-Hans':['日期','个数','示例'],'zh-Hant':['日期','個數','範例']};
 const CF={ja:['{0}コピー','コピーしました','コピーできませんでした'],en:['Copy {0}','Copied','Could not copy'],ko:['{0} 복사','복사했습니다','복사할 수 없습니다'],'zh-Hans':['复制{0}','已复制','无法复制'],'zh-Hant':['複製{0}','已複製','無法複製']};
 const SEP={csv:',',tsv:'\t',ssv:' ',scsv:';'};
-const exportText=f=>Object.keys(data).filter(k=>data[k].length).sort().map(k=>[k,...data[k]].join(SEP[f])).join('\n');
+const exportText=f=>Object.keys(data).filter(k=>data[k].length).sort().map(k=>[k.slice(2),...data[k]].join(SEP[f])).join('\n');
 const AC={ja:'累計アクセス数',en:'Total visits',ko:'누적 방문수','zh-Hans':'累计访问量','zh-Hant':'累計瀏覽量'};
 let visits='';
 const showVisits=()=>{$('ac').hidden=!visits;$('ac').textContent=AC[lang]+': '+visits};
