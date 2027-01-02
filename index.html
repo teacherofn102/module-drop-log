@@ -74,6 +74,7 @@ ko:['X에 게시','X 열기','공유 메뉴','이미지 저장','닫기','이미
 'zh-Hans':['发布到X','打开X','分享菜单','保存图片','关闭','图片已复制，请在发帖框中粘贴（Ctrl+V／长按）。','无法复制，请右键点击（或长按）上方图片进行复制。','{0}的收获：抽取{1}次，模组{2}个'],
 'zh-Hant':['發佈到X','開啟X','分享選單','儲存圖片','關閉','圖片已複製，請在發文框中貼上（Ctrl+V／長按）。','無法複製，請右鍵點擊（或長按）上方圖片進行複製。','{0}的收穫：抽取{1}次，模組{2}個']};
 const PT={ja:['CSVをここに貼り付け','読み込む'],en:['Paste CSV here','Import'],ko:['여기에 CSV 붙여넣기','가져오기'],'zh-Hans':['在此粘贴 CSV','导入'],'zh-Hant':['在此貼上 CSV','匯入']};
+const PH={ja:['日付','個数','例'],en:['Date','Count','Example'],ko:['날짜','개수','예시'],'zh-Hans':['日期','个数','示例'],'zh-Hant':['日期','個數','範例']};
 const CF={ja:['{0}コピー','コピーしました','コピーできませんでした'],en:['Copy {0}','Copied','Could not copy'],ko:['{0} 복사','복사했습니다','복사할 수 없습니다'],'zh-Hans':['复制{0}','已复制','无法复制'],'zh-Hant':['複製{0}','已複製','無法複製']};
 const SEP={csv:',',tsv:'\t',ssv:' ',scsv:';'};
 const exportText=f=>Object.keys(data).filter(k=>data[k].length).sort().map(k=>[k,...data[k]].join(SEP[f])).join('\n');
@@ -117,7 +118,7 @@ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));
 document.querySelectorAll('[data-lang]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.lang===lang));
 $('status').textContent=tr(st);
 document.querySelectorAll('[data-copy]').forEach(b=>b.textContent=CF[lang][0].replace('{0}',b.dataset.copy.toUpperCase()));
-$('pt').placeholder=PT[lang][0];$('pt').setAttribute('aria-label',PT[lang][0]);$('pb').textContent=PT[lang][1];
+$('pt').placeholder=PH[lang][0]+(','+PH[lang][1]).repeat(5)+'\n\n'+PH[lang][2]+'\n26-10-29,1,0,1,3,0,1,0,2,0,0\n26-10-28,1,0,1,0,0';$('pt').setAttribute('aria-label',PT[lang][0]);$('pb').textContent=PT[lang][1];
 $('sb').textContent=PU[lang][0];$('sb').disabled=!Object.values(data).some(a=>a.length);
 const[hn,hc,...steps]=HELP[lang];$('hb').textContent='？ '+hn;$('help').hidden=!helpOpen;
 $('help').innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="${hn}"><h2>${hn}</h2><ul>${steps.map(s=>`<li>${s}</li>`).join('')}</ul><button id="hc">${hc}</button></div>`;
